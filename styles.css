@@ -142,3 +142,13 @@ h3 { font-size: 1.125rem; line-height: 1.5; font-weight: 600; margin-bottom: .75
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .project-card:hover, .skill-card:hover, .project-card:focus-within, .skill-card:focus-within { transform: none; }
 }
+
+/* Views remain ordinary sections without JavaScript; routing hides only inactive views. */
+main > section[hidden] { display: none !important; }
+.single-view main { min-height: 60vh; }
+.single-view main > section:not([hidden]) { animation: arrive .25s ease-out both; }
+.single-view .intro { border-top: 0; }
+.section-nav a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: .55em; text-decoration-thickness: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .single-view main > section:not([hidden]) { animation: none !important; }
+}

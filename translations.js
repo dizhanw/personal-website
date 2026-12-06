@@ -22,7 +22,7 @@ window.portfolioTranslations = {
     "footer": "Дижан Маширов · Жеке портфолио · TSIS #01",
     "privacyTitle": "Құпиялық",
     "privacy": "Қолданба бақылау cookie файлдарын немесе аналитиканы пайдаланбайды және осы браузерде тек таңдаған тіліңізді сақтайды. InfinityFree хостингі браузерді тексеру үшін міндетті техникалық __test cookie файлын пайдаланады және қауіпсіздік пен өнімділікті бақылау үшін IP мекенжайлары, сұралған URL мекенжайлары және браузер мен құрылғы туралы мәліметтер бар серверге кіру журналдарын сақтауы мүмкін.",
-    "top": "Басына оралу",
+    "top": "Профильге оралу",
     "changed": "Тіл қазақ тіліне ауыстырылды.",
     "name": "Дижан Маширов",
     "aboutMore": "Жобаларымның арасында Django мен Angular негізіндегі фильмдер қосымшасы, телеком клиенттерінің кетуін болжау зерттеуі және университетті басқарудың объектіге бағытталған жүйесі бар. ZARA-дағы және АҚШ-тағы қызмет көрсету саласындағы жұмысым қарым-қатынас пен командада жұмыс істеу дағдыларымды дамытты.",
@@ -132,7 +132,7 @@ window.portfolioTranslations = {
     "ctaEducation": "Менің білімім",
     "ctaExploreSkills": "Дағдыларды қарау",
     "ctaContact": "Хабарласу",
-    "ctaBackTop": "Беттің басына",
+    "ctaBackTop": "Профильге оралу",
     "ctaCourseProjects": "Практикалық жобаларға өту"
   },
   "ru": {
@@ -157,7 +157,7 @@ window.portfolioTranslations = {
     "footer": "Дижан Маширов · Личное портфолио · TSIS #01",
     "privacyTitle": "Конфиденциальность",
     "privacy": "Приложение не использует отслеживающие файлы cookie или аналитику и сохраняет в этом браузере только выбранный язык. Хостинг InfinityFree использует обязательный технический файл cookie __test для проверки браузера и может хранить журналы доступа с IP-адресами, запрошенными URL и сведениями о браузере и устройстве для контроля безопасности и производительности.",
-    "top": "Вернуться к началу",
+    "top": "Вернуться к профилю",
     "changed": "Язык изменён на русский.",
     "name": "Дижан Маширов",
     "aboutMore": "Среди моих работ — приложение о фильмах на Django и Angular, исследование оттока клиентов телеком-компании и объектно-ориентированная система управления университетом. Работа в ZARA и в сфере обслуживания в США помогла развить коммуникацию и командное взаимодействие.",
@@ -267,7 +267,7 @@ window.portfolioTranslations = {
     "ctaEducation": "Моё образование",
     "ctaExploreSkills": "Изучить навыки",
     "ctaContact": "Связаться со мной",
-    "ctaBackTop": "К началу страницы",
+    "ctaBackTop": "Вернуться к профилю",
     "ctaCourseProjects": "Перейти к практическим проектам"
   },
   "en": {
@@ -292,7 +292,7 @@ window.portfolioTranslations = {
     "footer": "Dizhan Mashirov · Personal portfolio · TSIS #01",
     "privacyTitle": "Privacy",
     "privacy": "The application uses no tracking cookies or analytics and stores only your language preference in this browser. InfinityFree hosting uses the mandatory technical __test cookie for browser verification and may keep server access logs containing IP addresses, requested URLs, and user-agent information for security and performance monitoring.",
-    "top": "Back to top",
+    "top": "Back to profile",
     "changed": "Language changed to English.",
     "name": "Dizhan Mashirov",
     "aboutMore": "My experience spans a Django/Angular movie application, a telecom churn prediction study, and an object-oriented university management system. Customer-facing work at ZARA and service roles in the United States developed my communication and teamwork skills.",
@@ -402,7 +402,7 @@ window.portfolioTranslations = {
     "ctaEducation": "My education",
     "ctaExploreSkills": "Explore my skills",
     "ctaContact": "Get in touch",
-    "ctaBackTop": "Back to top",
+    "ctaBackTop": "Back to profile",
     "ctaCourseProjects": "See projects in practice"
   }
 };

@@ -168,6 +168,10 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
     return {
       attributes,
       id: attributes.id || '',
+      tagName: node.tag.toUpperCase(),
+      closest(tag) { let parent=node.parent; while(parent) { if(parent.tag === tag) return nodes[elements.indexOf(parent)]; parent=parent.parent; } return null; },
+      hidden: false,
+      removeAttribute(name) { delete attributes[name]; },
       getAttribute(name) { return attributes[name] ?? null; },
       focus() { document.activeElement = this; },
       content: attributes.content,
@@ -177,6 +181,7 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
       setAttribute(name, value) { attributes[name] = String(value); },
       addEventListener(name, callback) { this[name] = callback; },
       getBoundingClientRect() {
+        if (this.hidden) return { top: 0, bottom: 0 };
         const currentLayout = layout[rootNode.lang] || {};
         if (node.tag === 'header') return { top: 0, bottom: currentLayout.headerHeight ?? 68 };
         const defaults = { about: 0, education: 500, skills: 900 };
@@ -200,6 +205,7 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
   const header = nodes[elements.findIndex((node) => node.tag === 'header')];
   const sections = nodes.filter((node, index) => elements[index].tag === 'section' && elements[index].parent?.tag === 'main');
   const links = nodes.filter((node, index) => elements[index].tag === 'a' && node.attributes.href?.startsWith('#'));
+  const headings = nodes.filter((node, index) => /^h[123]$/.test(elements[index].tag) && node.closest('section'));
   const ids = nodes.filter((node) => node.id);
   const queries = [];
   const rootNode = nodes[elements.findIndex((node) => node.tag === 'html')];
@@ -220,7 +226,7 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
     querySelectorAll(selector) {
       queries.push(selector);
       const values = { '[data-language]': buttons, '[data-i18n]': content, '[data-i18n-label]': labels, '[data-i18n-alt]': altNodes,
-        'main > section': sections, 'a[href^="#"]': links, '[id]': ids, '[data-i18n-content]': metadata, 'meta[property="og:locale:alternate"]': ogAlternates };
+        'main h1, main h2, main h3': headings, 'main > section': sections, '.section-nav a': links.filter((node) => elements[nodes.indexOf(node)].parent?.attributes.class === 'section-nav'), 'a[href^="#"]': links, '[id]': ids, '[data-i18n-content]': metadata, 'meta[property="og:locale:alternate"]': ogAlternates };
       assert.ok(Object.hasOwn(values, selector), `Unexpected selector: ${selector}`);
       return values[selector];
     },
@@ -228,12 +234,27 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
     getElementById(id) { assert.equal(id, 'language-status'); return status; },
   };
   const scrolls = [];
-  const window = { portfolioTranslations: dictionary, location: { hash }, history: { pushState(_state, _unused, fragment) { window.location.hash = fragment; } }, matchMedia() { return { matches: reducedMotion }; }, innerHeight: 700, scrollX: 0, scrollY: initialScroll, scrollTo(position) { scrolls.push(position); this.scrollX = position.left; this.scrollY = position.top; } };
+  const history = [hash];
+  let historyIndex = 0;
+  const listeners = {};
+  const window = {
+    portfolioTranslations: dictionary, location: { hash },
+    addEventListener(name, handler) { (listeners[name] ||= []).push(handler); },
+    history: {
+      pushState(_state, _unused, fragment) { history.splice(++historyIndex); history.push(fragment); window.location.hash = fragment; },
+      replaceState(_state, _unused, fragment) { history[historyIndex] = fragment; window.location.hash = fragment; },
+      back() { if (historyIndex > 0) { window.location.hash = history[--historyIndex]; (listeners.popstate || []).forEach((handler) => handler()); (listeners.hashchange || []).forEach((handler) => handler()); } },
+      forward() { if (historyIndex < history.length - 1) { window.location.hash = history[++historyIndex]; (listeners.popstate || []).forEach((handler) => handler()); (listeners.hashchange || []).forEach((handler) => handler()); } },
+    },
+    matchMedia() { return { matches: reducedMotion }; }, innerHeight: 700,
+    scrollX: 0, scrollY: initialScroll,
+    scrollTo(position) { scrolls.push(position); this.scrollX = position.left; this.scrollY = position.top; },
+  };
   const context = { window, document };
   if (accessBlocked) Object.defineProperty(context, 'localStorage', { get() { throw new Error('Storage getter denied'); } });
   else if (!missingStorage) context.localStorage = storage;
   vm.runInNewContext(app, context, { timeout: 1000 });
-  return { document, rootNode, buttons, content, labels, status, store, operations, scrolls, classes, meta, metadata, ogLocale, ogAlternates, queries, window, sections, header, altNodes, links };
+  return { document, rootNode, buttons, content, labels, status, store, operations, scrolls, classes, meta, metadata, ogLocale, ogAlternates, queries, window, sections, header, altNodes, links, listeners, headings };
 }
 
 function assertLanguage(state, locale) {
@@ -398,11 +419,12 @@ test('FR-05 / FR-06: switching updates content, metadata and state, persists, an
   const state = boot();
   for (const button of state.buttons) {
     state.document.activeElement = button;
+    state.window.scrollY = 240;
     button.click();
     assertLanguage(state, button.dataset.language);
     assert.equal(state.document.activeElement, button);
     assert.equal(state.store.get('portfolio.language'), button.dataset.language);
-    assert.equal(state.classes.size, 0);
+    assert.equal(state.classes.has('locale-changing'), false);
     assert.equal(state.status.textContent, translations[button.dataset.language].changed);
     const scroll = state.scrolls.at(-1);
     assert.equal(scroll.left, 0);
@@ -513,18 +535,19 @@ test('AC-04 regression: retain navigated section offset when translation and sti
   }
 });
 
-test('AC-04 regression: stale fragment uses current visible section; top and footer remain stable', () => {
-  const state = boot({ initialScroll: 0, hash: '#skills', layout: {
+test('AC-04 regression: language changes retain the visible view and reading position', () => {
+  const state = boot({ initialScroll: 0, hash: '#education', layout: {
     en: { education: { top: 500 }, skills: { top: 2000 } },
     ru: { education: { top: 600 }, skills: { top: 2200 } },
   } });
   state.window.scrollY = 520;
   state.buttons.find((node) => node.dataset.language === 'ru').click();
-  assert.equal(state.window.scrollY, 620, 'Offscreen hash must not override visible education section');
+  assert.equal(state.window.scrollY, 620, 'Translate within the selected education view without losing position');
   const top = boot({ initialScroll: 0 });
   top.buttons[0].click();
   assert.equal(top.window.scrollY, 0);
-  const footer = boot({ initialScroll: 2000 });
+  const footer = boot();
+  footer.window.scrollY = 2000;
   footer.buttons[0].click();
   assert.equal(footer.window.scrollY, 2000, 'No visible section: use normal pixel restoration');
 });
@@ -597,7 +620,7 @@ test('Expanded portfolio: verified course categories, current status, projects a
 });
 
 
-test('Developer navigation: contextual links use measured header offsets, focus, fragments and reduced motion', () => {
+test('View navigation: contextual links show one screen, move focus and preserve native modified clicks', () => {
   for (const locale of locales) {
     for (const motion of [false, true]) {
       const state = boot({ saved: locale, initialScroll: 0, reducedMotion: motion, layout: {
@@ -611,8 +634,9 @@ test('Developer navigation: contextual links use measured header offsets, focus,
         assert.equal(state.window.location.hash, '#'+id);
         const target = state.sections.find((node) => node.id === id);
         assert.equal(state.document.activeElement, target);
-        assert.equal(target.getBoundingClientRect().top, 117 + 16);
-        assert.equal(state.scrolls.at(-1).behavior, motion ? 'instant' : 'smooth');
+        assert.equal(state.window.scrollY, 0);
+        assert.equal(state.scrolls.at(-1).behavior, 'instant');
+        assert.deepEqual(state.sections.filter((section) => !section.hidden).map((section) => section.id), [id]);
       }
       state.links.find((node) => node.attributes.href === '#top').click({ button: 0, preventDefault() {} });
       assert.equal(state.window.scrollY, 0);
@@ -640,4 +664,38 @@ test('Developer theme: dark surfaces, truthful profile, localized CTAs and uncha
     const sourceLinks = elements.filter((node) => node.tag === 'a' && node.attributes.href?.startsWith('#'));
     assert.ok(sourceLinks.some((node) => { let parent=node.parent; while(parent) { if(parent===section) return true; parent=parent.parent; } return false; }), `${id}: contextual navigation`);
   }
+});
+
+
+test('View router: reload/deep links, invalid routes, history and language selection', () => {
+  const click = (state, id) => state.links.find((link) => link.attributes.href === '#'+id).click({button:0,preventDefault(){}});
+  const visible = (state) => state.sections.filter((section) => !section.hidden).map((section) => section.id);
+  for (const locale of locales) {
+    const state = boot({saved:locale});
+    assert.deepEqual(visible(state), ['about']);
+    click(state,'projects');
+    assert.deepEqual(visible(state), ['projects']);
+    assert.equal(state.rootNode.dataset.activeView, 'projects');
+    assert.equal(state.headings.find((node) => node.id === 'projects-heading').attributes['aria-level'], '1');
+    assert.equal(state.headings.find((node) => node.id === 'movie-heading').attributes['aria-level'], '2');
+    assert.equal(state.links.find((link) => link.attributes.href === '#projects').attributes['aria-current'], 'page');
+    click(state,'courses');
+    assert.deepEqual(visible(state), ['courses']);
+    state.window.history.back();
+    assert.deepEqual(visible(state), ['projects']);
+    state.window.history.forward();
+    assert.deepEqual(visible(state), ['courses']);
+    for (const button of state.buttons) {
+      button.click();
+      assert.deepEqual(visible(state), ['courses']);
+      assert.equal(state.window.location.hash, '#courses');
+      assertLanguage(state,button.dataset.language);
+    }
+    assert.deepEqual(visible(boot({hash:'#projects',saved:locale})), ['projects']);
+    assert.deepEqual(visible(boot({hash:'#not-a-route',saved:locale})), ['about']);
+    click(state,'main');
+    assert.deepEqual(visible(state), ['courses'], 'Skip link keeps the current screen');
+    assert.equal(state.document.activeElement.id, 'main');
+  }
+  assert.match(css, /main > section\[hidden\]\s*\{\s*display:\s*none\s*!important/);
 });

@@ -16,7 +16,12 @@
   const sections = Array.from(document.querySelectorAll('main > section'));
   const sectionLinks = document.querySelectorAll('a[href^="#"]');
   const scrollTargets = new Map(Array.from(document.querySelectorAll('[id]'), (element) => [element.id, element]));
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const viewHeadings = Array.from(document.querySelectorAll('main h1, main h2, main h3'), (element) => ({
+    element, view: element.closest('section').id, level: Number(element.tagName.slice(1)),
+  }));
+  const navLinks = document.querySelectorAll('.section-nav a');
+  const views = new Map(sections.map((section) => [section.id, section]));
+  let currentView;
   const ogLocales = { kk: 'kk_KZ', ru: 'ru_RU', en: 'en_US' };
   const isSupported = (locale) => Object.hasOwn(translations, locale);
   let currentLocale;
@@ -30,8 +35,8 @@
     // section currently crossing the reading line below the sticky header.
     const section = sections.find((element) => {
       const rect = element.getBoundingClientRect();
-      return element.id === fragment && rect.bottom > headerBottom && rect.top < window.innerHeight;
-    }) || sections.find((element) => element.getBoundingClientRect().bottom > headerBottom);
+      return !element.hidden && element.id === fragment && rect.bottom > headerBottom && rect.top < window.innerHeight;
+    }) || sections.find((element) => !element.hidden && element.getBoundingClientRect().bottom > headerBottom);
     if (section) {
       position.section = section;
       position.offset = section.getBoundingClientRect().top - headerBottom;
@@ -91,23 +96,52 @@
     }
   }
 
+  function showView(id, focus = false) {
+    const nextView = views.has(id) ? id : 'about';
+    sections.forEach((section) => { section.hidden = section.id !== nextView; });
+    navLinks.forEach((link) => {
+      if (link.getAttribute('href') === '#' + nextView) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    viewHeadings.forEach(({ element, view, level }) => {
+      element.setAttribute('aria-level', String(view === nextView && nextView !== 'about' ? Math.max(1, level - 1) : level));
+    });
+    currentView = nextView;
+    root.dataset.activeView = nextView;
+    window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+    if (focus) views.get(nextView).focus({ preventScroll: true });
+  }
+
+  function syncView() {
+    const requestedView = window.location.hash.slice(1);
+    const nextView = views.has(requestedView) ? requestedView : 'about';
+    if (!views.has(requestedView)) window.history.replaceState(null, '', '#' + nextView);
+    if (nextView !== currentView) showView(nextView, currentView !== undefined);
+  }
+
   function navigateToSection(event, link) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const fragment = link.getAttribute('href');
     const target = scrollTargets.get(fragment.slice(1));
     if (!target) return;
     event.preventDefault();
-    const top = target.id === 'top' ? 0
-      : Math.max(0, window.scrollY + target.getBoundingClientRect().top
+    if (target.id === 'main') {
+      target.focus({ preventScroll: true });
+      const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top
         - header.getBoundingClientRect().bottom - 16);
-    if (window.location.hash !== fragment) window.history.pushState(null, '', fragment);
-    target.focus({ preventScroll: true });
-    window.scrollTo({ left: 0, top, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      window.scrollTo({ left: 0, top, behavior: 'instant' });
+      return;
+    }
+    const nextView = views.has(target.id) ? target.id : 'about';
+    if (window.location.hash !== '#' + nextView) window.history.pushState(null, '', '#' + nextView);
+    showView(nextView, true);
   }
 
   sectionLinks.forEach((link) => {
     link.addEventListener('click', (event) => navigateToSection(event, link));
   });
+  window.addEventListener('popstate', syncView);
+  window.addEventListener('hashchange', syncView);
 
   let initialLocale = 'en';
   try {
@@ -116,6 +150,8 @@
   } catch {
     // Storage may be unavailable; reading and switching languages still work.
   }
+  root.classList.add('single-view');
+  syncView();
   applyLanguage(initialLocale);
   buttons.forEach((button) => {
     button.disabled = false;
