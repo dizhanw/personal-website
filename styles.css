@@ -53,11 +53,6 @@ h1 { font-size: clamp(2.1rem, 6vw, 3.7rem); line-height: 1.1; letter-spacing: -.
 .button.primary { color: var(--paper); background: var(--accent); border-color: var(--accent); }
 .button:hover { background: #182436; border-color: var(--accent); box-shadow: 0 0 18px rgb(56 189 248 / .09); }
 .button.primary:hover { color: var(--paper); background: #7dd3fc; }
-.hero-tags { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 1.25rem 0 0; }
-.hero-tags li { margin: 0; padding: .3rem .6rem; border: 1px solid var(--line); border-radius: .25rem; background: var(--surface); color: var(--accent); font: .8125rem/1.5 var(--mono); }
-.about-details { margin-top: .8rem; }
-.about-details summary { min-width: 44px; min-height: 44px; color: var(--muted); cursor: pointer; font-size: .875rem; padding: .6rem 0; }
-.about-details .about-more { margin: .35rem 0 0; color: var(--muted); font-size: .95rem; max-width: 65ch; }
 .profile-card { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: .65rem; box-shadow: 0 16px 70px rgb(0 0 0 / .25); overflow: hidden; }
 .terminal-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .9rem 1rem; border-bottom: 1px solid var(--line); color: var(--muted); font: .75rem/1.6 var(--mono); }
 .terminal-dots { display: flex; gap: .35rem; }
@@ -151,4 +146,48 @@ main > section[hidden] { display: none !important; }
 .section-nav a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-underline-offset: .55em; text-decoration-thickness: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .single-view main > section:not([hidden]) { animation: none !important; }
+}
+
+.about-personal, .sports-lab { grid-column: 1 / -1; min-width: 0; }
+.about-personal h2 { margin-bottom: 1.1rem; }
+.personal-grid, .sports-grid { display: grid; gap: 1rem; }
+.personal-card, .sports-card { min-width: 0; border: 1px solid var(--line); border-radius: .5rem; padding: 1.25rem; background: var(--surface); }
+.personal-card p, .sports-card > p:last-child { color: var(--muted); font-size: .9375rem; }
+.personal-card h3 { color: var(--accent); }
+.sports-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem; margin-bottom: 1rem; }
+.sports-command { color: var(--success); font: .8125rem/1.7 var(--mono); margin-bottom: .75rem; }
+.sports-scene { display: block; width: 100%; height: auto; margin: 1rem 0; overflow: hidden; border: 1px solid var(--line); border-radius: .3rem; background: var(--paper); }
+.sports-scene path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.scene-grid { stroke: #1f2937; stroke-width: 1; }
+.scene-ground { stroke: #64748b; stroke-width: 2; }
+.scene-detail, .mountain { stroke: #526580; stroke-width: 2; }
+.snowcap { stroke: #9ca3af; stroke-width: 2; }
+.athlete-head { fill: var(--ink); }
+.athlete-body, .ski-body { stroke: var(--accent); stroke-width: 9; }
+.athlete-limb { stroke: var(--ink); stroke-width: 5; }
+.ball { fill: var(--ink); stroke: var(--accent); stroke-width: 2; }
+.ball-seam { stroke: var(--paper); stroke-width: 1.5; }
+.ski-pole { stroke: var(--success); stroke-width: 2; }
+.skis { stroke: var(--success); stroke-width: 3; }
+.ski-trail { stroke: var(--accent); stroke-width: 2; animation: ski-spray .6s ease-in-out infinite alternate; }
+.runner-travel, .football-travel { animation: chase-ball 7s linear infinite; }
+.runner-leg, .runner-arm { transform-box: fill-box; transform-origin: top center; animation: running-stride .4s ease-in-out infinite alternate; }
+.runner-leg.opposite, .runner-arm.opposite { animation-delay: -.4s; }
+.football-spin { transform-box: fill-box; transform-origin: center; animation: ball-roll .9s linear infinite; }
+.skier-travel { animation: downhill 6s linear infinite; }
+.sports-motion { animation-play-state: paused; }
+.sports-ready .sports-motion { animation-play-state: running; }
+.sports-paused .sports-motion, .single-view #about[hidden] .sports-motion { animation-play-state: paused; }
+@keyframes chase-ball { from { transform: translateX(-100px); } to { transform: translateX(370px); } }
+@keyframes running-stride { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@keyframes ball-roll { to { transform: rotate(360deg); } }
+@keyframes downhill { from { transform: translate(-90px, -17px); } to { transform: translate(340px, 63px); } }
+@keyframes ski-spray { from { transform: translateX(0); } to { transform: translateX(-7px); } }
+@media (min-width: 42rem) {
+  .personal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sports-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sports-motion { animation: none !important; }
+  .sports-toggle { display: none; }
 }

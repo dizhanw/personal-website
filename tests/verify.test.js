@@ -202,6 +202,7 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
   const metadata = find('data-i18n-content');
   const ogLocale = nodes.find((node) => node.attributes.property === 'og:locale');
   const ogAlternates = nodes.filter((node) => node.attributes.property === 'og:locale:alternate');
+  const sportsToggle = nodes.find((node) => Object.hasOwn(node.attributes, 'data-sports-toggle'));
   const header = nodes[elements.findIndex((node) => node.tag === 'header')];
   const sections = nodes.filter((node, index) => elements[index].tag === 'section' && elements[index].parent?.tag === 'main');
   const links = nodes.filter((node, index) => elements[index].tag === 'a' && node.attributes.href?.startsWith('#'));
@@ -230,7 +231,7 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
       assert.ok(Object.hasOwn(values, selector), `Unexpected selector: ${selector}`);
       return values[selector];
     },
-    querySelector(selector) { queries.push(selector); if (selector === 'header') return header; assert.equal(selector, 'meta[property="og:locale"]'); return ogLocale; },
+    querySelector(selector) { queries.push(selector); if (selector === '[data-sports-toggle]') return sportsToggle; if (selector === 'header') return header; assert.equal(selector, 'meta[property="og:locale"]'); return ogLocale; },
     getElementById(id) { assert.equal(id, 'language-status'); return status; },
   };
   const scrolls = [];
@@ -254,7 +255,7 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
   if (accessBlocked) Object.defineProperty(context, 'localStorage', { get() { throw new Error('Storage getter denied'); } });
   else if (!missingStorage) context.localStorage = storage;
   vm.runInNewContext(app, context, { timeout: 1000 });
-  return { document, rootNode, buttons, content, labels, status, store, operations, scrolls, classes, meta, metadata, ogLocale, ogAlternates, queries, window, sections, header, altNodes, links, listeners, headings };
+  return { document, rootNode, buttons, content, labels, status, store, operations, scrolls, classes, meta, metadata, ogLocale, ogAlternates, queries, window, sections, header, altNodes, links, listeners, headings, sportsToggle };
 }
 
 function assertLanguage(state, locale) {
@@ -604,7 +605,7 @@ test('Expanded portfolio: verified course categories, current status, projects a
   assert.equal(current.length, 6, 'Autumn 2026 courses must remain in progress');
   assert.equal(tagged('details').filter((node) => node.attributes.class?.includes('course-group')).length, 6);
   assert.equal(tagged('summary').filter((node) => node.parent.attributes.class?.includes('course-group')).length, 6);
-  assert.ok(tagged('details').some((node) => node.attributes.class === 'about-details'));
+  assert.ok(!tagged('details').some((node) => node.attributes.class === 'about-details'));
   for (const summary of tagged('summary')) assert.ok(text(summary).trim());
   for (const node of current) assert.ok(text(node).includes('2026–2027'));
   for (const id of ['movie-heading', 'churn-heading', 'university-heading']) {
@@ -698,4 +699,36 @@ test('View router: reload/deep links, invalid routes, history and language selec
     assert.equal(state.document.activeElement.id, 'main');
   }
   assert.match(css, /main > section\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+});
+
+
+test('Personal about view: current interests, career choice and controllable accessible sports scenes', () => {
+  const about = tagged('section').find((node) => node.attributes.id === 'about');
+  const aboutText = text(about);
+  assert.ok(!aboutText.includes('Django / DRF'));
+  assert.ok(!aboutText.includes('My experience spans'));
+  assert.ok(!elements.some((node) => node.attributes.class === 'hero-tags'));
+  assert.equal(tagged('svg').length, 2);
+  for (const svg of tagged('svg')) {
+    assert.equal(svg.attributes['aria-hidden'], 'true');
+    assert.equal(svg.attributes.focusable, 'false');
+  }
+  for (const locale of locales) {
+    assert.match(translations[locale].intro, /Software Engineering/);
+    assert.match(translations[locale].intro, /AI Engineering/);
+    for (const key of ['sportHistory','interestsText','hobbiesText','footballTitle','skiTitle']) assert.ok(translations[locale][key]);
+    const state = boot({saved:locale});
+    assert.equal(state.sportsToggle.disabled, false);
+    assert.equal(state.sportsToggle.textContent, translations[locale].pauseSports);
+    state.sportsToggle.click();
+    assert.equal(state.classes.has('sports-paused'), true);
+    assert.equal(state.sportsToggle.textContent, translations[locale].resumeSports);
+    state.buttons[1].click();
+    assert.equal(state.sportsToggle.textContent, translations.ru.resumeSports);
+    state.sportsToggle.click();
+    assert.equal(state.classes.has('sports-paused'), false);
+    assert.equal(state.sportsToggle.textContent, translations.ru.pauseSports);
+  }
+  assert.match(css, /\.sports-motion\s*\{\s*animation-play-state:\s*paused/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*\.sports-motion\s*\{\s*animation:\s*none\s*!important/);
 });

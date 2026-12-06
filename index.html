@@ -25,7 +25,10 @@
     <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
     <header class="site-header">
       <div class="header-inner">
-        <a href="#top" class="brand"><span class="brand-symbol" aria-hidden="true">~/</span><span data-i18n="brand">Dizhan Mashirov</span></a>
+        <a href="#top" class="brand">
+          <span class="brand-symbol" aria-hidden="true">~/</span>
+          <span data-i18n="brand">Dizhan Mashirov</span>
+        </a>
         <div class="languages" role="group" aria-label="Choose a language" data-i18n-label="language">
           <button type="button" data-language="kk" lang="kk" aria-label="Қазақша" aria-pressed="false" disabled>ҚАЗ</button>
           <span aria-hidden="true">|</span>
@@ -49,39 +52,140 @@
         <section id="about" class="intro" aria-labelledby="intro-heading" tabindex="-1">
           <div class="intro-copy">
             <span class="section-prefix" aria-hidden="true">00 //</span>
-            <p data-i18n="eyebrow" class="eyebrow">KBTU · Almaty · Software, data &amp; ML</p>
+            <p data-i18n="eyebrow" class="eyebrow">KBTU · Almaty · Exploring my direction</p>
             <h1 data-i18n="name" id="intro-heading">Dizhan Mashirov</h1>
             <p data-i18n="heading" class="role">Software Engineering student</p>
-            <p data-i18n="intro" class="lede">I study Computer Systems and Software at KBTU. I build web applications, work with data, and apply machine learning to practical problems.</p>
+            <p data-i18n="intro" class="lede">I study Computer Systems and Software at KBTU. I have not chosen my IT specialization yet: I am considering Software Engineering and AI Engineering.</p>
             <div class="actions">
               <a href="#projects" class="button primary" data-i18n="ctaViewProjects">View projects</a>
               <a href="#education" class="button" data-i18n="ctaEducation">My education</a>
               <a href="#contact" class="button" data-i18n="ctaContact">Get in touch</a>
             </div>
-            <ul class="hero-tags" aria-label="Main technologies" data-i18n-label="focusLabel">
-              <li lang="en">Python</li><li lang="en">Django / DRF</li><li lang="en">Angular</li><li lang="en">Java</li>
-            </ul>
-            <details class="about-details">
-              <summary data-i18n="moreAbout">More about me</summary>
-              <p data-i18n="aboutMore" class="about-more">My experience spans a Django/Angular movie application, a telecom churn prediction study, and an object-oriented university management system. Customer-facing work at ZARA and service roles in the United States developed my communication and teamwork skills.</p>
-            </details>
           </div>
           <aside class="profile-card" aria-label="Developer profile" data-i18n-label="profileLabel">
-            <div class="terminal-bar"><span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span><span lang="en">dizhan / profile.json</span></div>
+            <div class="terminal-bar">
+              <span class="terminal-dots" aria-hidden="true">
+                <i>
+                </i>
+                <i>
+                </i>
+                <i>
+                </i>
+              </span>
+              <span lang="en">dizhan / profile.json</span>
+            </div>
             <figure class="portrait">
               <img src="assets/images/dizhan-portrait.webp" width="484" height="605" alt="Portrait of Dizhan Mashirov with the New York skyline behind him" data-i18n-alt="photoAlt" fetchpriority="high" decoding="async">
               <figcaption data-i18n="photoCaption">From my time in the United States</figcaption>
             </figure>
             <dl class="profile-fields">
-              <div><dt data-i18n="fieldStatus">Status</dt><dd data-i18n="profileStatus">KBTU student</dd></div>
-              <div><dt data-i18n="fieldLocation">Location</dt><dd data-i18n="profileLocation">Almaty, Kazakhstan</dd></div>
-              <div><dt data-i18n="fieldFocus">Focus</dt><dd data-i18n="profileFocus">Backend, data &amp; ML</dd></div>
+              <div>
+                <dt data-i18n="fieldStatus">Status</dt>
+                <dd data-i18n="profileStatus">KBTU student</dd>
+              </div>
+              <div>
+                <dt data-i18n="fieldLocation">Location</dt>
+                <dd data-i18n="profileLocation">Almaty, Kazakhstan</dd>
+              </div>
+              <div>
+                <dt data-i18n="fieldFocus">Focus</dt>
+                <dd data-i18n="profileFocus">Exploring Software &amp; AI Engineering</dd>
+              </div>
             </dl>
           </aside>
+          <div class="about-personal">
+            <h2 data-i18n="personalTitle">Beyond studying</h2>
+            <div class="personal-grid">
+              <article class="personal-card">
+                <h3 data-i18n="sportHistoryTitle">Sports background</h3>
+                <p data-i18n="sportHistory">I used to practise judo and play football.</p>
+              </article>
+              <article class="personal-card">
+                <h3 data-i18n="interestsTitle">What I follow</h3>
+                <p data-i18n="interestsText">I am a Real Madrid fan and follow boxing and MMA.</p>
+              </article>
+              <article class="personal-card">
+                <h3 data-i18n="hobbiesTitle">My hobbies</h3>
+                <p data-i18n="hobbiesText">I enjoy playing football and skiing.</p>
+              </article>
+            </div>
+          </div>
+          <div class="sports-lab">
+            <div class="sports-heading">
+              <h2 data-i18n="sportsTitle">Away from the keyboard</h2>
+              <button type="button" class="button sports-toggle" data-sports-toggle aria-controls="sports-scenes" disabled>Pause animations</button>
+            </div>
+            <div class="sports-grid" id="sports-scenes">
+              <article class="sports-card">
+                <p class="sports-command" lang="en" aria-hidden="true">$ football --play</p>
+                <h3 data-i18n="footballTitle">Football</h3>
+                <svg class="sports-scene" viewBox="0 0 440 180" aria-hidden="true" focusable="false">
+                  <path class="scene-grid" d="M0 30H440M0 70H440M0 110H440M40 0V180M120 0V180M200 0V180M280 0V180M360 0V180"/>
+                  <path class="scene-ground" d="M12 150H428M12 157H428"/>
+                  <path class="scene-detail" d="M372 150V88H422V150M382 88V150M392 88V150M402 88V150M412 88V150M372 102H422M372 116H422M372 130H422"/>
+                  <g class="sports-motion runner-travel">
+                    <g transform="translate(75 82)">
+                      <circle class="athlete-head" cx="0" cy="-17" r="10"/>
+                      <path class="athlete-body" d="M0 0L-7 31"/>
+                      <g transform="translate(-4 11)">
+                        <g class="sports-motion runner-arm">
+                          <path class="athlete-limb" d="M0 0L-18 14L-25 3"/>
+                        </g>
+                        <g class="sports-motion runner-arm opposite">
+                          <path class="athlete-limb" d="M0 0L17 5L23 -6"/>
+                        </g>
+                      </g>
+                      <g transform="translate(-7 31)">
+                        <g class="sports-motion runner-leg">
+                          <path class="athlete-limb" d="M0 0L-11 18L-26 29"/>
+                        </g>
+                        <g class="sports-motion runner-leg opposite">
+                          <path class="athlete-limb" d="M0 0L13 17L22 35"/>
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+                  <g class="sports-motion football-travel">
+                    <g transform="translate(126 137)">
+                      <g class="sports-motion football-spin">
+                        <circle class="ball" cx="0" cy="0" r="12"/>
+                        <path class="ball-seam" d="M-4 -5L4 -5L7 2L0 7L-7 2ZM-4 -5L-6 -10M4 -5L8 -9M7 2L11 4M0 7V12M-7 2L-11 5"/>
+                      </g>
+                    </g>
+                  </g>
+                </svg>
+                <p data-i18n="footballCaption">Chasing the ball, enjoying the game.</p>
+              </article>
+              <article class="sports-card">
+                <p class="sports-command" lang="en" aria-hidden="true">$ ski --downhill</p>
+                <h3 data-i18n="skiTitle">Skiing</h3>
+                <svg class="sports-scene" viewBox="0 0 440 180" aria-hidden="true" focusable="false">
+                  <path class="scene-grid" d="M0 30H440M0 70H440M0 110H440M40 0V180M120 0V180M200 0V180M280 0V180M360 0V180"/>
+                  <path class="mountain" d="M0 112L88 20L150 85L227 8L330 108L388 44L440 102"/>
+                  <path class="snowcap" d="M64 45L88 20L112 45L98 40L88 49L78 39M199 37L227 8L257 37L240 29L228 39L216 28"/>
+                  <path class="scene-ground" d="M0 98L440 180"/>
+                  <g class="sports-motion skier-travel">
+                    <g transform="translate(80 88)">
+                      <circle class="athlete-head" cx="8" cy="-36" r="9"/>
+                      <path class="ski-body" d="M4 -23L-12 -4L6 6L-1 20M-11 -4L-23 8L-16 19"/>
+                      <path class="athlete-limb" d="M1 -18L23 -6L36 -17"/>
+                      <path class="ski-pole" d="M24 -5L4 27M35 -15L18 25"/>
+                      <path class="skis" d="M-39 18L22 29Q32 31 36 24M-29 12L32 23Q42 25 46 18"/>
+                      <path class="ski-trail sports-motion" d="M-48 9L-25 13M-52 16L-34 20"/>
+                    </g>
+                  </g>
+                </svg>
+                <p data-i18n="skiCaption">A change of pace on the snowy slopes.</p>
+              </article>
+            </div>
+          </div>
         </section>
         <section id="projects" class="content-section" aria-labelledby="projects-heading" tabindex="-1">
           <div class="section-heading">
-            <div class="section-title"><span class="section-prefix" aria-hidden="true">01 //</span><h2 data-i18n="projectsTitle" id="projects-heading">Selected projects</h2></div>
+            <div class="section-title">
+              <span class="section-prefix" aria-hidden="true">01 //</span>
+              <h2 data-i18n="projectsTitle" id="projects-heading">Selected projects</h2>
+            </div>
             <p data-i18n="projectsIntro">Three projects across web development, applied machine learning, and object-oriented design.</p>
           </div>
           <div class="project-grid">
@@ -116,23 +220,36 @@
               <p class="tech-stack" lang="en">Java · OOP</p>
             </article>
           </div>
-          <div class="section-actions"><a href="#contact" class="button primary" data-i18n="ctaContact">Get in touch</a><a href="#skills" class="button" data-i18n="ctaExploreSkills">Explore my skills</a><a href="#top" class="button" data-i18n="ctaBackTop">Back to profile</a></div>
+          <div class="section-actions">
+            <a href="#contact" class="button primary" data-i18n="ctaContact">Get in touch</a>
+            <a href="#skills" class="button" data-i18n="ctaExploreSkills">Explore my skills</a>
+            <a href="#top" class="button" data-i18n="ctaBackTop">Back to profile</a>
+          </div>
         </section>
         <section id="education" class="detail-section" aria-labelledby="education-heading" tabindex="-1">
-          <div class="section-title"><span class="section-prefix" aria-hidden="true">02 //</span><h2 data-i18n="educationTitle" id="education-heading">Education</h2></div>
+          <div class="section-title">
+            <span class="section-prefix" aria-hidden="true">02 //</span>
+            <h2 data-i18n="educationTitle" id="education-heading">Education</h2>
+          </div>
           <div>
             <p data-i18n="degree" class="degree">Bachelor’s studies · KBTU</p>
             <h3 data-i18n="program">Computer Systems and Software</h3>
             <p data-i18n="university">Kazakh-British Technical University</p>
             <p data-i18n="location" class="muted">Almaty, Kazakhstan</p>
             <p data-i18n="graduation" class="graduation">Expected graduation: June 2028</p>
-            <div class="section-actions"><a href="#skills" class="button" data-i18n="ctaExploreSkills">Explore my skills</a><a href="#projects" class="button" data-i18n="ctaViewProjects">View projects</a></div>
+            <div class="section-actions">
+              <a href="#skills" class="button" data-i18n="ctaExploreSkills">Explore my skills</a>
+              <a href="#projects" class="button" data-i18n="ctaViewProjects">View projects</a>
+            </div>
             <a href="#courses" class="section-link" data-i18n="educationLink">Explore my coursework</a>
           </div>
         </section>
         <section id="courses" class="content-section" aria-labelledby="courses-heading" tabindex="-1">
           <div class="section-heading">
-            <div class="section-title"><span class="section-prefix" aria-hidden="true">03 //</span><h2 data-i18n="coursesTitle" id="courses-heading">University coursework</h2></div>
+            <div class="section-title">
+              <span class="section-prefix" aria-hidden="true">03 //</span>
+              <h2 data-i18n="coursesTitle" id="courses-heading">University coursework</h2>
+            </div>
             <p data-i18n="coursesIntro">Completed coursework is grouped by subject. Courses from autumn 2026–2027 are listed separately as in progress.</p>
           </div>
           <div class="course-grid">
@@ -356,10 +473,16 @@
               </ul>
             </details>
           </div>
-          <div class="section-actions"><a href="#projects" class="button" data-i18n="ctaCourseProjects">See projects in practice</a><a href="#contact" class="button" data-i18n="ctaContact">Get in touch</a></div>
+          <div class="section-actions">
+            <a href="#projects" class="button" data-i18n="ctaCourseProjects">See projects in practice</a>
+            <a href="#contact" class="button" data-i18n="ctaContact">Get in touch</a>
+          </div>
         </section>
         <section id="experience" class="detail-section" aria-labelledby="experience-heading" tabindex="-1">
-          <div class="section-title"><span class="section-prefix" aria-hidden="true">04 //</span><h2 data-i18n="experienceTitle" id="experience-heading">Experience beyond the classroom</h2></div>
+          <div class="section-title">
+            <span class="section-prefix" aria-hidden="true">04 //</span>
+            <h2 data-i18n="experienceTitle" id="experience-heading">Experience beyond the classroom</h2>
+          </div>
           <div class="experience-list">
             <article>
               <p class="eyebrow" lang="en">ZARA</p>
@@ -372,11 +495,17 @@
               <p data-i18n="usDescription">Worked as a waiter and receptionist, gaining experience in an international environment and strengthening communication, teamwork, and adaptability.</p>
             </article>
           </div>
-          <div class="section-actions"><a href="#skills" class="button" data-i18n="ctaExploreSkills">Explore my skills</a><a href="#contact" class="button" data-i18n="ctaContact">Get in touch</a></div>
+          <div class="section-actions">
+            <a href="#skills" class="button" data-i18n="ctaExploreSkills">Explore my skills</a>
+            <a href="#contact" class="button" data-i18n="ctaContact">Get in touch</a>
+          </div>
         </section>
         <section id="skills" class="content-section" aria-labelledby="skills-heading" tabindex="-1">
           <div class="section-heading">
-            <div class="section-title"><span class="section-prefix" aria-hidden="true">05 //</span><h2 data-i18n="skillsTitle" id="skills-heading">Skills in practice</h2></div>
+            <div class="section-title">
+              <span class="section-prefix" aria-hidden="true">05 //</span>
+              <h2 data-i18n="skillsTitle" id="skills-heading">Skills in practice</h2>
+            </div>
             <p data-i18n="programmingLanguages">Programming languages</p>
             <p class="tech-stack" lang="en">Python · SQL · C++ · Java · JavaScript · TypeScript</p>
           </div>
@@ -410,19 +539,37 @@
               <li data-i18n="spokenEnglish">English · C1 / Advanced</li>
             </ul>
           </div>
-          <div class="section-actions"><a href="#projects" class="button" data-i18n="ctaViewProjects">View projects</a><a href="#contact" class="button" data-i18n="ctaContact">Get in touch</a></div>
+          <div class="section-actions">
+            <a href="#projects" class="button" data-i18n="ctaViewProjects">View projects</a>
+            <a href="#contact" class="button" data-i18n="ctaContact">Get in touch</a>
+          </div>
         </section>
         <section id="contact" class="contact-section" aria-labelledby="contact-heading" tabindex="-1">
           <div>
-            <div class="section-title"><span class="section-prefix" aria-hidden="true">06 //</span><h2 data-i18n="contactTitle" id="contact-heading">Let’s connect</h2></div>
+            <div class="section-title">
+              <span class="section-prefix" aria-hidden="true">06 //</span>
+              <h2 data-i18n="contactTitle" id="contact-heading">Let’s connect</h2>
+            </div>
             <p data-i18n="contactIntro">You can find my work on GitHub or contact me by email or Telegram.</p>
           </div>
           <div class="contact-links">
-            <a href="https://github.com/dizhanw" target="_blank" rel="noopener noreferrer"><span data-i18n="githubLabel">GitHub profile</span><span class="contact-handle" lang="en">github.com/dizhanw</span></a>
-            <a href="mailto:dizhanm@gmail.com"><span data-i18n="emailLabel">Send an email</span><span class="contact-handle" lang="en">dizhanm@gmail.com</span></a>
-            <a href="https://t.me/dizhanw" target="_blank" rel="noopener noreferrer"><span data-i18n="telegramLabel">Message on Telegram</span><span class="contact-handle" lang="en">@dizhanw</span></a>
+            <a href="https://github.com/dizhanw" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="githubLabel">GitHub profile</span>
+              <span class="contact-handle" lang="en">github.com/dizhanw</span>
+            </a>
+            <a href="mailto:dizhanm@gmail.com">
+              <span data-i18n="emailLabel">Send an email</span>
+              <span class="contact-handle" lang="en">dizhanm@gmail.com</span>
+            </a>
+            <a href="https://t.me/dizhanw" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="telegramLabel">Message on Telegram</span>
+              <span class="contact-handle" lang="en">@dizhanw</span>
+            </a>
           </div>
-          <div class="section-actions"><a href="#projects" class="button" data-i18n="ctaViewProjects">View projects</a><a href="#top" class="button" data-i18n="ctaBackTop">Back to profile</a></div>
+          <div class="section-actions">
+            <a href="#projects" class="button" data-i18n="ctaViewProjects">View projects</a>
+            <a href="#top" class="button" data-i18n="ctaBackTop">Back to profile</a>
+          </div>
         </section>
       </main>
       <footer class="site-footer">

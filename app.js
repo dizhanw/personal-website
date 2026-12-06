@@ -12,6 +12,8 @@
   const metadataNodes = document.querySelectorAll('[data-i18n-content]');
   const ogLocale = document.querySelector('meta[property="og:locale"]');
   const ogAlternates = document.querySelectorAll('meta[property="og:locale:alternate"]');
+  const sportsToggle = document.querySelector('[data-sports-toggle]');
+  let sportsPaused = false;
   const header = document.querySelector('header');
   const sections = Array.from(document.querySelectorAll('main > section'));
   const sectionLinks = document.querySelectorAll('a[href^="#"]');
@@ -81,6 +83,10 @@
     buttons.forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.language === locale));
     });
+    if (sportsToggle) {
+      sportsToggle.textContent = content[sportsPaused ? 'resumeSports' : 'pauseSports'];
+      sportsToggle.lang = contentLanguages[sportsPaused ? 'resumeSports' : 'pauseSports'];
+    }
     currentLocale = locale;
     // Geometry reads flush layout. Retain the section's offset from the current
     // header, including when a translated brand makes the header wrap.
@@ -149,6 +155,19 @@
     if (isSupported(savedLocale)) initialLocale = savedLocale;
   } catch {
     // Storage may be unavailable; reading and switching languages still work.
+  }
+  if (sportsToggle) {
+    sportsToggle.disabled = false;
+    sportsToggle.addEventListener('click', () => {
+      sportsPaused = !sportsPaused;
+      root.classList[sportsPaused ? 'add' : 'remove']('sports-paused');
+      const key = sportsPaused ? 'resumeSports' : 'pauseSports';
+      const value = translations[currentLocale][key];
+      const localized = typeof value === 'string' && value.trim().length > 0;
+      sportsToggle.textContent = localized ? value : translations.en[key];
+      sportsToggle.lang = localized ? currentLocale : 'en';
+    });
+    root.classList.add('sports-ready');
   }
   root.classList.add('single-view');
   syncView();
