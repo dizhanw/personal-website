@@ -149,11 +149,11 @@ window.portfolioTranslations = {
     "gameTitle": "Менің сүйікті ойыным — Сапер",
     "gameDifficulty": "Орташа деңгей · 16 × 16 · 40 мина",
     "gameNew": "Жаңа ойын",
-    "gameFlagMode": "⚑ Жалауша қою",
-    "gameOpenMode": "Ашу",
+    "gameFlagMode": "Режим: ⚑ жалауша қою",
+    "gameOpenMode": "Режим: ашу",
     "gameMinesLeft": "Қалған жалаушалар",
     "gameTime": "Уақыт, секунд",
-    "gameInstructions": "Клетканы ашу үшін «Ашу», жалауша қою не алып тастау үшін «⚑ Жалауша қою» режимін таңдаңыз. Тінтуірдің оң жақ батырмасы немесе Shift + басу да жалауша қояды. Курсор астындағы клетка көк, таңдалған клетка сары жақтаумен белгіленеді. Телефонда өрісті жақтау ішінде жылжытыңыз. Алғашқы жүріс пен көрші клеткалар қауіпсіз. Әр жаңа ойында орналасу өзгереді.",
+    "gameInstructions": "Режимді ауыстыру үшін батырманы басыңыз немесе пернетақтада M басыңыз. «Ашу» режимінде басу клетканы ашады; «⚑ жалауша қою» режимінде басу жалауша қояды не алып тастайды. Тінтуірдің оң жақ батырмасы немесе Shift + басу да жалауша қояды. Курсор астындағы клетка көк, таңдалған клетка сары жақтаумен белгіленеді. Телефонда өрісті жақтау ішінде жылжытыңыз. Алғашқы жүріс пен көрші клеткалар қауіпсіз. Әр жаңа ойында орналасу өзгереді.",
     "gameKeyboard": "Пернетақта: бағыттауыштар — жылжу, Enter — ашу, бос орын не F — жалауша; Home/End — жолдың басы/соңы. Ашық санды басқанда, көрші жалаушалар саны сол санға тең болса, көрші клеткалар ашылады.",
     "gameReady": "Бастау үшін клетканы ашыңыз. Таймер алғашқы жүрістен басталады.",
     "gamePlaying": "Ойын жүріп жатыр. Жеңу үшін барлық қауіпсіз клеткаларды ашыңыз.",
@@ -167,7 +167,8 @@ window.portfolioTranslations = {
     "gameMine": "мина",
     "gameEmpty": "ашық, жанында мина жоқ",
     "gameAdjacent": "көрші миналар: {count}",
-    "gameWrongFlag": "қате жалауша"
+    "gameWrongFlag": "қате жалауша",
+    "gameModeLabel": "Жалауша режимі"
   },
   "ru": {
     "title": "Дижан Маширов · Программная инженерия · КБТУ",
@@ -318,11 +319,11 @@ window.portfolioTranslations = {
     "gameTitle": "Моя любимая игра — Сапёр",
     "gameDifficulty": "Средняя сложность · 16 × 16 · 40 мин",
     "gameNew": "Новая игра",
-    "gameFlagMode": "⚑ Поставить флажок",
-    "gameOpenMode": "Открывать",
+    "gameFlagMode": "Режим: ⚑ ставить флажок",
+    "gameOpenMode": "Режим: открывать",
     "gameMinesLeft": "Осталось флажков",
     "gameTime": "Время, секунды",
-    "gameInstructions": "Выберите «Открывать» для открытия клеток или «⚑ Поставить флажок», чтобы отмечать и снимать флажки кликом. Правая кнопка мыши или Shift + клик тоже ставят флажок. Клетка под курсором подсвечена голубым, выбранная клетка — жёлтой рамкой. На телефоне прокручивайте поле внутри рамки. Первый ход и соседние клетки безопасны. В каждой новой игре — другая раскладка.",
+    "gameInstructions": "Нажмите кнопку режима или клавишу M на клавиатуре, чтобы переключить действие. В режиме «Открывать» клик открывает клетку, в режиме «⚑ ставить флажок» — ставит или снимает флажок. Правая кнопка мыши или Shift + клик тоже ставят флажок. Клетка под курсором подсвечена голубым, выбранная клетка — жёлтой рамкой. На телефоне прокручивайте поле внутри рамки. Первый ход и соседние клетки безопасны. В каждой новой игре — другая раскладка.",
     "gameKeyboard": "Клавиатура: стрелки — перемещение, Enter — открыть, пробел или F — флажок; Home/End — начало/конец строки. Клик по открытой цифре открывает соседей, если число флажков вокруг совпадает с цифрой.",
     "gameReady": "Откройте клетку, чтобы начать. Таймер запустится с первого хода.",
     "gamePlaying": "Игра идёт. Откройте все безопасные клетки, чтобы победить.",
@@ -336,7 +337,8 @@ window.portfolioTranslations = {
     "gameMine": "мина",
     "gameEmpty": "открыта, рядом нет мин",
     "gameAdjacent": "мин рядом: {count}",
-    "gameWrongFlag": "ошибочный флажок"
+    "gameWrongFlag": "ошибочный флажок",
+    "gameModeLabel": "Режим установки флажков"
   },
   "en": {
     "title": "Dizhan Mashirov · Software Engineering · KBTU",
@@ -487,11 +489,11 @@ window.portfolioTranslations = {
     "gameTitle": "My favourite game — Minesweeper",
     "gameDifficulty": "Intermediate · 16 × 16 · 40 mines",
     "gameNew": "New game",
-    "gameFlagMode": "⚑ Place flag",
-    "gameOpenMode": "Reveal",
+    "gameFlagMode": "Mode: ⚑ place flag",
+    "gameOpenMode": "Mode: reveal",
     "gameMinesLeft": "Flags remaining",
     "gameTime": "Time, seconds",
-    "gameInstructions": "Choose “Reveal” to open cells or “⚑ Place flag” to place and remove flags with a click. Right-click or Shift + click also toggles a flag. The hovered cell is highlighted blue; the selected cell has a yellow outline. On a phone, scroll inside the board. Your first move and its neighbours are safe. Each new game has a different layout.",
+    "gameInstructions": "Click the mode button or press M on your keyboard to switch actions. In reveal mode, clicking opens a cell; in flag mode, clicking places or removes a flag. Right-click or Shift + click also toggles a flag. The hovered cell is highlighted blue; the selected cell has a yellow outline. On a phone, scroll inside the board. Your first move and its neighbours are safe. Each new game has a different layout.",
     "gameKeyboard": "Keyboard: arrows to move, Enter to open, Space or F to flag; Home/End move within a row. Click an open number to open its neighbours when the surrounding flag count matches.",
     "gameReady": "Open a cell to start. The timer starts on your first move.",
     "gamePlaying": "Game in progress. Open every safe cell to win.",
@@ -505,6 +507,7 @@ window.portfolioTranslations = {
     "gameMine": "mine",
     "gameEmpty": "open, no neighbouring mines",
     "gameAdjacent": "{count} neighbouring mines",
-    "gameWrongFlag": "incorrect flag"
+    "gameWrongFlag": "incorrect flag",
+    "gameModeLabel": "Flag placement mode"
   }
 };

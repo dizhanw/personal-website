@@ -853,8 +853,10 @@ test('Minesweeper controls: pointer flags, explicit modes, keyboard selection an
       contains(child) { while (child) { if (child === this) return true; child = child.parent; } return false; },
     };
   }
-  const controls = Object.fromEntries(['board','message','mines','time','new','flag-mode','open-mode','fallback'].map((key) => [key, node()]));
-  const host = { querySelector(selector) { return controls[selector.slice(11, -1)]; } };
+  const controls = Object.fromEntries(['board','message','mines','time','new','flag-mode','fallback'].map((key) => [key, node()]));
+  const section = { hidden: false };
+  const host = { addEventListener(type, callback) { assert.equal(type, 'keydown'); modeShortcut = callback; }, closest() { return section; }, querySelector(selector) { return controls[selector.slice(11, -1)]; } };
+  let modeShortcut;
   const context = { window: {}, Intl, Date, setInterval: () => 1, clearInterval() {}, document: { createElement() { const item = node(); created.push(item); return item; } } };
   vm.runInNewContext(read('minesweeper.js'), context);
   context.window.PortfolioMinesweeper.mount(host, { text: (key) => translations.en[key], locale: () => 'en' });
@@ -866,7 +868,8 @@ test('Minesweeper controls: pointer flags, explicit modes, keyboard selection an
     return prevented;
   }
   assert.equal(cells.length, 256);
-  assert.equal(controls['open-mode'].attributes['aria-pressed'], 'true');
+  assert.equal(controls['flag-mode'].attributes['aria-pressed'], 'false');
+  assert.equal(controls['flag-mode'].textContent, translations.en.gameOpenMode);
   assert.equal(input('contextmenu', 12), true);
   assert.equal(cells[12].textContent, '⚑');
   assert.equal(controls.mines.textContent, '39');
@@ -874,7 +877,7 @@ test('Minesweeper controls: pointer flags, explicit modes, keyboard selection an
   assert.equal(cells[12].textContent, '');
   controls['flag-mode'].listeners.click();
   assert.equal(controls['flag-mode'].attributes['aria-pressed'], 'true');
-  assert.equal(controls['open-mode'].attributes['aria-pressed'], 'false');
+  assert.equal(controls['flag-mode'].textContent, translations.en.gameFlagMode);
   input('click', 13);
   assert.equal(cells[13].textContent, '⚑');
   assert.equal(cells[13].dataset.current, 'true');
@@ -885,7 +888,7 @@ test('Minesweeper controls: pointer flags, explicit modes, keyboard selection an
   assert.equal(cells.filter((cell) => cell.tabIndex === 0).length, 1);
   input('keydown', 29, { key: 'f' });
   assert.equal(cells[29].textContent, '⚑');
-  controls['open-mode'].listeners.click();
+  controls['flag-mode'].listeners.click();
   assert.equal(board.dataset.mode, 'open');
   input('click', 0);
   assert.ok(cells[0].className.includes('is-open'));
@@ -896,4 +899,18 @@ test('Minesweeper controls: pointer flags, explicit modes, keyboard selection an
   assert.equal(board.dataset.mode, 'open');
   assert.equal(focused, cells[0]);
   assert.ok(cells.every((cell) => !cell.className.includes('is-flagged')));
+  const shortcut = { key: 'ь', code: 'KeyM', target: { closest: () => null }, preventDefault() {} };
+  modeShortcut(shortcut);
+  assert.equal(board.dataset.mode, 'flag', 'Physical M works with a Cyrillic layout');
+  modeShortcut({ ...shortcut, repeat: true });
+  assert.equal(board.dataset.mode, 'flag', 'Held key does not repeatedly toggle');
+  modeShortcut(shortcut);
+  assert.equal(board.dataset.mode, 'open');
+  section.hidden = true;
+  modeShortcut(shortcut);
+  assert.equal(board.dataset.mode, 'open', 'Shortcut only runs on the game view');
+  section.hidden = false;
+  modeShortcut({ ...shortcut, ctrlKey: true });
+  modeShortcut({ ...shortcut, target: { closest: () => ({}) } });
+  assert.equal(board.dataset.mode, 'open', 'Browser shortcuts and editable inputs are preserved');
 });

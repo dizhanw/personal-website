@@ -104,7 +104,6 @@
     const time = host.querySelector('[data-game-time]');
     const newButton = host.querySelector('[data-game-new]');
     const flagButton = host.querySelector('[data-game-flag-mode]');
-    const openButton = host.querySelector('[data-game-open-mode]');
     host.querySelector('[data-game-fallback]').hidden = true;
     const cells = [];
     let game;
@@ -143,7 +142,8 @@
     function setMode(flag) {
       flagMode = flag;
       flagButton.setAttribute('aria-pressed', String(flagMode));
-      openButton.setAttribute('aria-pressed', String(!flagMode));
+      flagButton.textContent = text(flagMode ? 'gameFlagMode' : 'gameOpenMode');
+      flagButton.setAttribute('aria-label', text('gameModeLabel') + '. ' + flagButton.textContent);
       board.dataset.mode = flagMode ? 'flag' : 'open';
     }
 
@@ -238,10 +238,17 @@
     });
     newButton.disabled = false;
     flagButton.disabled = false;
-    openButton.disabled = false;
     newButton.addEventListener('click', () => newGame(true));
-    flagButton.addEventListener('click', () => setMode(true));
-    openButton.addEventListener('click', () => setMode(false));
+    flagButton.addEventListener('click', () => setMode(!flagMode));
+    // Physical KeyM also works with Russian/Kazakh keyboard layouts.
+    host.addEventListener('keydown', (event) => {
+      if (host.closest('section').hidden || event.repeat || event.metaKey || event.ctrlKey || event.altKey
+        || event.target.closest('input, textarea, select, [contenteditable]')) return;
+      if (event.code === 'KeyM' || event.key.toLowerCase() === 'm') {
+        event.preventDefault();
+        setMode(!flagMode);
+      }
+    });
     newGame();
     return { refreshLanguage: render };
   }
