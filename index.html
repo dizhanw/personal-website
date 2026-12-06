@@ -1,74 +1,438 @@
 <!doctype html>
 <html lang="en" prefix="og: https://ogp.me/ns#">
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'self'">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" data-i18n-content="description" content="Education and technologies of a Software Engineering student at KBTU in Almaty.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" data-i18n-content="title" content="Personal portfolio · KBTU student">
-  <meta property="og:description" data-i18n-content="description" content="Education and technologies of a Software Engineering student at KBTU in Almaty.">
-  <meta property="og:site_name" data-i18n-content="brand" content="Personal portfolio">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:locale:alternate" content="kk_KZ">
-  <meta property="og:locale:alternate" content="ru_RU">
-  <meta name="color-scheme" content="light">
-  <title>Personal portfolio · KBTU student</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="styles.css">
-  <script src="translations.js" defer></script>
-  <script src="app.js" defer></script>
-</head>
-<body id="top">
-  <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="#top" data-i18n="brand">Personal portfolio</a>
-      <div class="languages" role="group" aria-label="Choose a language" data-i18n-label="language">
-        <button type="button" data-language="kk" lang="kk" aria-label="Қазақша" aria-pressed="false" disabled>ҚАЗ</button>
-        <span aria-hidden="true">|</span>
-        <button type="button" data-language="ru" lang="ru" aria-label="Русский" aria-pressed="false" disabled>РУС</button>
-        <span aria-hidden="true">|</span>
-        <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="true" disabled>ENG</button>
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" data-i18n-content="description" content="KBTU student Dizhan Mashirov: software projects, data and machine learning, university coursework, and work experience.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" data-i18n-content="title" content="Dizhan Mashirov · Software Engineering · KBTU">
+    <meta property="og:description" data-i18n-content="description" content="KBTU student Dizhan Mashirov: software projects, data and machine learning, university coursework, and work experience.">
+    <meta property="og:site_name" data-i18n-content="brand" content="Dizhan Mashirov">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="kk_KZ">
+    <meta property="og:locale:alternate" content="ru_RU">
+    <meta name="color-scheme" content="dark">
+    <title>Dizhan Mashirov · Software Engineering · KBTU</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+    <script src="translations.js" defer>
+    </script>
+    <script src="app.js" defer>
+    </script>
+  </head>
+  <body id="top" tabindex="-1">
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to main content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#top" class="brand"><span class="brand-symbol" aria-hidden="true">~/</span><span data-i18n="brand">Dizhan Mashirov</span></a>
+        <div class="languages" role="group" aria-label="Choose a language" data-i18n-label="language">
+          <button type="button" data-language="kk" lang="kk" aria-label="Қазақша" aria-pressed="false" disabled>ҚАЗ</button>
+          <span aria-hidden="true">|</span>
+          <button type="button" data-language="ru" lang="ru" aria-label="Русский" aria-pressed="false" disabled>РУС</button>
+          <span aria-hidden="true">|</span>
+          <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="true" disabled>ENG</button>
+        </div>
       </div>
+    </header>
+    <div class="page">
+      <nav class="section-nav" aria-label="Sections" data-i18n-label="navigation">
+        <a href="#about" data-i18n="aboutNav">About</a>
+        <a href="#projects" data-i18n="projectsNav">Projects</a>
+        <a href="#education" data-i18n="educationNav">Education</a>
+        <a href="#courses" data-i18n="coursesNav">Coursework</a>
+        <a href="#experience" data-i18n="experienceNav">Experience</a>
+        <a href="#skills" data-i18n="skillsNav">Skills</a>
+        <a href="#contact" data-i18n="contactNav">Contact</a>
+      </nav>
+      <main id="main" tabindex="-1">
+        <section id="about" class="intro" aria-labelledby="intro-heading" tabindex="-1">
+          <div class="intro-copy">
+            <span class="section-prefix" aria-hidden="true">00 //</span>
+            <p data-i18n="eyebrow" class="eyebrow">KBTU · Almaty · Software, data &amp; ML</p>
+            <h1 data-i18n="name" id="intro-heading">Dizhan Mashirov</h1>
+            <p data-i18n="heading" class="role">Software Engineering student</p>
+            <p data-i18n="intro" class="lede">I study Computer Systems and Software at KBTU. I build web applications, work with data, and apply machine learning to practical problems.</p>
+            <div class="actions">
+              <a href="#projects" class="button primary" data-i18n="ctaViewProjects">View projects</a>
+              <a href="#education" class="button" data-i18n="ctaEducation">My education</a>
+              <a href="#contact" class="button" data-i18n="ctaContact">Get in touch</a>
+            </div>
+            <ul class="hero-tags" aria-label="Main technologies" data-i18n-label="focusLabel">
+              <li lang="en">Python</li><li lang="en">Django / DRF</li><li lang="en">Angular</li><li lang="en">Java</li>
+            </ul>
+            <details class="about-details">
+              <summary data-i18n="moreAbout">More about me</summary>
+              <p data-i18n="aboutMore" class="about-more">My experience spans a Django/Angular movie application, a telecom churn prediction study, and an object-oriented university management system. Customer-facing work at ZARA and service roles in the United States developed my communication and teamwork skills.</p>
+            </details>
+          </div>
+          <aside class="profile-card" aria-label="Developer profile" data-i18n-label="profileLabel">
+            <div class="terminal-bar"><span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span><span lang="en">dizhan / profile.json</span></div>
+            <figure class="portrait">
+              <img src="assets/images/dizhan-portrait.webp" width="484" height="605" alt="Portrait of Dizhan Mashirov with the New York skyline behind him" data-i18n-alt="photoAlt" fetchpriority="high" decoding="async">
+              <figcaption data-i18n="photoCaption">From my time in the United States</figcaption>
+            </figure>
+            <dl class="profile-fields">
+              <div><dt data-i18n="fieldStatus">Status</dt><dd data-i18n="profileStatus">KBTU student</dd></div>
+              <div><dt data-i18n="fieldLocation">Location</dt><dd data-i18n="profileLocation">Almaty, Kazakhstan</dd></div>
+              <div><dt data-i18n="fieldFocus">Focus</dt><dd data-i18n="profileFocus">Backend, data &amp; ML</dd></div>
+            </dl>
+          </aside>
+        </section>
+        <section id="projects" class="content-section" aria-labelledby="projects-heading" tabindex="-1">
+          <div class="section-heading">
+            <div class="section-title"><span class="section-prefix" aria-hidden="true">01 //</span><h2 data-i18n="projectsTitle" id="projects-heading">Selected projects</h2></div>
+            <p data-i18n="projectsIntro">Three projects across web development, applied machine learning, and object-oriented design.</p>
+          </div>
+          <div class="project-grid">
+            <article class="project-card" aria-labelledby="movie-heading">
+              <p data-i18n="movieType" class="eyebrow">Full-stack development</p>
+              <h3 data-i18n="movieTitle" id="movie-heading">Movie Website</h3>
+              <p data-i18n="movieDescription">A full-stack application for browsing movies, sharing opinions, and discovering highly rated titles.</p>
+              <ul>
+                <li data-i18n="movieDetail1">Built a Django/DRF REST API with database models, registration, login, and movie comments.</li>
+                <li data-i18n="movieDetail2">Implemented ratings and a top-rated list; connected Angular components, routing, and HTTP requests to the backend.</li>
+              </ul>
+              <p class="tech-stack" lang="en">Python · Django · DRF · Angular · TypeScript · SQL</p>
+            </article>
+            <article class="project-card" aria-labelledby="churn-heading">
+              <p data-i18n="churnType" class="eyebrow">Applied machine learning</p>
+              <h3 data-i18n="churnTitle" id="churn-heading">Telecom Customer Churn Prediction</h3>
+              <p data-i18n="churnDescription">Analyzed a dataset of 3,150 telecom customers and compared logistic regression with a random forest to predict churn.</p>
+              <ul>
+                <li data-i18n="churnDetail1">In the test set, 57 of the 62 customers ranked highest by the random forest had churned: 5.67× lift over random selection.</li>
+                <li data-i18n="churnDetail2">Prepared a contact list for the highest-risk 10% and proposed retention actions using complaint history.</li>
+              </ul>
+              <p class="tech-stack" lang="en">Python · pandas · scikit-learn · Jupyter Notebook</p>
+            </article>
+            <article class="project-card" aria-labelledby="university-heading">
+              <p data-i18n="universityType" class="eyebrow">Object-oriented programming</p>
+              <h3 data-i18n="universityTitle" id="university-heading">University Management System</h3>
+              <p data-i18n="universityDescription">A Java project modeling university roles and their interactions.</p>
+              <ul>
+                <li data-i18n="universityDetail1">Designed a class hierarchy for deans, teachers, students, and advisors.</li>
+                <li data-i18n="universityDetail2">Applied encapsulation, inheritance, polymorphism, and abstraction to role-specific functionality.</li>
+              </ul>
+              <p class="tech-stack" lang="en">Java · OOP</p>
+            </article>
+          </div>
+          <div class="section-actions"><a href="#contact" class="button primary" data-i18n="ctaContact">Get in touch</a><a href="#skills" class="button" data-i18n="ctaExploreSkills">Explore my skills</a><a href="#top" class="button" data-i18n="ctaBackTop">Back to top</a></div>
+        </section>
+        <section id="education" class="detail-section" aria-labelledby="education-heading" tabindex="-1">
+          <div class="section-title"><span class="section-prefix" aria-hidden="true">02 //</span><h2 data-i18n="educationTitle" id="education-heading">Education</h2></div>
+          <div>
+            <p data-i18n="degree" class="degree">Bachelor’s studies · KBTU</p>
+            <h3 data-i18n="program">Computer Systems and Software</h3>
+            <p data-i18n="university">Kazakh-British Technical University</p>
+            <p data-i18n="location" class="muted">Almaty, Kazakhstan</p>
+            <p data-i18n="graduation" class="graduation">Expected graduation: June 2028</p>
+            <div class="section-actions"><a href="#skills" class="button" data-i18n="ctaExploreSkills">Explore my skills</a><a href="#projects" class="button" data-i18n="ctaViewProjects">View projects</a></div>
+            <a href="#courses" class="section-link" data-i18n="educationLink">Explore my coursework</a>
+          </div>
+        </section>
+        <section id="courses" class="content-section" aria-labelledby="courses-heading" tabindex="-1">
+          <div class="section-heading">
+            <div class="section-title"><span class="section-prefix" aria-hidden="true">03 //</span><h2 data-i18n="coursesTitle" id="courses-heading">University coursework</h2></div>
+            <p data-i18n="coursesIntro">Completed coursework is grouped by subject. Courses from autumn 2026–2027 are listed separately as in progress.</p>
+          </div>
+          <div class="course-grid">
+            <details class="course-group" open>
+              <summary data-i18n="groupProgramming">Programming &amp; software development</summary>
+              <ul class="course-list">
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">INFT2205</span>
+                    <span data-i18n="course_web" class="course-name">Web Development</span>
+                  </div>
+                  <span data-i18n="spring2026" class="course-term">Spring 2025–2026</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">CSCI2106</span>
+                    <span data-i18n="course_oop" class="course-name">Object-Oriented Programming and Design</span>
+                  </div>
+                  <span data-i18n="spring2026" class="course-term">Spring 2025–2026</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">CSCI3114</span>
+                    <span data-i18n="course_os" class="course-name">Operating Systems and Systems Programming</span>
+                  </div>
+                  <span data-i18n="spring2026" class="course-term">Spring 2025–2026</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">CSCI2105</span>
+                    <span data-i18n="course_algorithms" class="course-name">Algorithms and Data Structures</span>
+                  </div>
+                  <span data-i18n="autumn2025" class="course-term">Autumn 2025–2026</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">CSCI1204</span>
+                    <span data-i18n="course_pp2" class="course-name">Programming Principles II</span>
+                  </div>
+                  <span data-i18n="spring2025" class="course-term">Spring 2024–2025</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">CSCI1103</span>
+                    <span data-i18n="course_pp1" class="course-name">Programming Principles I</span>
+                  </div>
+                  <span data-i18n="autumn2024" class="course-term">Autumn 2024–2025</span>
+                </li>
+              </ul>
+            </details>
+            <details class="course-group" open>
+              <summary data-i18n="groupData">Data &amp; information systems</summary>
+              <ul class="course-list">
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">CSCI4235</span>
+                    <span data-i18n="course_data" class="course-name">Data Storage and Analysis</span>
+                  </div>
+                  <span data-i18n="spring2026" class="course-term">Spring 2025–2026</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">CSCI2104</span>
+                    <span data-i18n="course_databases" class="course-name">Databases</span>
+                  </div>
+                  <span data-i18n="autumn2025" class="course-term">Autumn 2025–2026</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">INFT1101</span>
+                    <span data-i18n="course_ict" class="course-name">Information and Communication Technologies</span>
+                  </div>
+                  <span data-i18n="autumn2024" class="course-term">Autumn 2024–2025</span>
+                </li>
+              </ul>
+            </details>
+            <details class="course-group" open>
+              <summary data-i18n="groupMath">Mathematics &amp; science</summary>
+              <ul class="course-list">
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">STAT2201</span>
+                    <span data-i18n="course_stats" class="course-name">Statistics</span>
+                  </div>
+                  <span data-i18n="autumn2025" class="course-term">Autumn 2025–2026</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">FUN1105</span>
+                    <span data-i18n="course_physics" class="course-name">Physics I</span>
+                  </div>
+                  <span data-i18n="autumn2025" class="course-term">Autumn 2025–2026</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">MAT1246</span>
+                    <span data-i18n="course_calc2" class="course-name">Calculus II</span>
+                  </div>
+                  <span data-i18n="spring2025" class="course-term">Spring 2024–2025</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">CSCI1102</span>
+                    <span data-i18n="course_discrete" class="course-name">Discrete Structures</span>
+                  </div>
+                  <span data-i18n="spring2025" class="course-term">Spring 2024–2025</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">MAT1245</span>
+                    <span data-i18n="course_calc1" class="course-name">Calculus I</span>
+                  </div>
+                  <span data-i18n="autumn2024" class="course-term">Autumn 2024–2025</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">MATH1203</span>
+                    <span data-i18n="course_linear" class="course-name">Linear Algebra for Engineers</span>
+                  </div>
+                  <span data-i18n="autumn2024" class="course-term">Autumn 2024–2025</span>
+                </li>
+              </ul>
+            </details>
+            <details class="course-group" open>
+              <summary data-i18n="groupLanguages">Languages &amp; communication</summary>
+              <ul class="course-list">
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">LAN1176</span>
+                    <span data-i18n="course_kazakh" class="course-name">Professional Kazakh (C2)</span>
+                  </div>
+                  <span data-i18n="spring2026" class="course-term">Spring 2025–2026</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">LAN1119</span>
+                    <span data-i18n="course_russian" class="course-name">Russian Language</span>
+                  </div>
+                  <span data-i18n="autumn2025" class="course-term">Autumn 2025–2026</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">LAN1197</span>
+                    <span data-i18n="course_english" class="course-name">Foreign Language: Intermediate English (B1)</span>
+                  </div>
+                  <span data-i18n="englishTerms" class="course-term">Autumn &amp; spring 2024–2025</span>
+                </li>
+              </ul>
+            </details>
+            <details class="course-group" open>
+              <summary data-i18n="groupHumanities">Humanities &amp; physical education</summary>
+              <ul class="course-list">
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">PHE108</span>
+                    <span data-i18n="course_sport" class="course-name">Physical Education</span>
+                  </div>
+                  <span data-i18n="sportTerms" class="course-term">Autumn &amp; spring 2025–2026</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">HUM1101</span>
+                    <span data-i18n="course_history" class="course-name">History of Kazakhstan</span>
+                  </div>
+                  <span data-i18n="spring2025" class="course-term">Spring 2024–2025</span>
+                </li>
+                <li data-course-status="completed">
+                  <div>
+                    <span class="course-code" lang="zxx">HUM1141</span>
+                    <span data-i18n="course_social" class="course-name">Sociopolitical Knowledge: Political Science, Sociology, Cultural Studies, Psychology</span>
+                  </div>
+                  <span data-i18n="autumn2024" class="course-term">Autumn 2024–2025</span>
+                </li>
+              </ul>
+            </details>
+            <details class="course-group current" open>
+              <summary data-i18n="groupCurrent">Current semester · in progress</summary>
+              <ul class="course-list">
+                <li data-course-status="in-progress">
+                  <div>
+                    <span class="course-code" lang="zxx">CSCI3115</span>
+                    <span data-i18n="course_architecture" class="course-name">Computer Systems Architecture</span>
+                  </div>
+                  <span data-i18n="autumn2026" class="course-term">Autumn 2026–2027 · in progress</span>
+                </li>
+                <li data-course-status="in-progress">
+                  <div>
+                    <span class="course-code" lang="zxx">CSCI3237</span>
+                    <span data-i18n="course_ml" class="course-name">Introduction to Machine Learning</span>
+                  </div>
+                  <span data-i18n="autumn2026" class="course-term">Autumn 2026–2027 · in progress</span>
+                </li>
+                <li data-course-status="in-progress">
+                  <div>
+                    <span class="course-code" lang="zxx">MATH2111</span>
+                    <span data-i18n="course_differential" class="course-name">Differential Equations (FIT)</span>
+                  </div>
+                  <span data-i18n="autumn2026" class="course-term">Autumn 2026–2027 · in progress</span>
+                </li>
+                <li data-course-status="in-progress">
+                  <div>
+                    <span class="course-code" lang="zxx">CSCI2208</span>
+                    <span data-i18n="course_tools" class="course-name">Software Development Tools</span>
+                  </div>
+                  <span data-i18n="autumn2026" class="course-term">Autumn 2026–2027 · in progress</span>
+                </li>
+                <li data-course-status="in-progress">
+                  <div>
+                    <span class="course-code" lang="zxx">CEEN2101</span>
+                    <span data-i18n="course_electrical" class="course-name">Theoretical Foundations of Electrical Engineering I</span>
+                  </div>
+                  <span data-i18n="autumn2026" class="course-term">Autumn 2026–2027 · in progress</span>
+                </li>
+                <li data-course-status="in-progress">
+                  <div>
+                    <span class="course-code" lang="zxx">HUM1102</span>
+                    <span data-i18n="course_philosophy" class="course-name">Philosophy</span>
+                  </div>
+                  <span data-i18n="autumn2026" class="course-term">Autumn 2026–2027 · in progress</span>
+                </li>
+              </ul>
+            </details>
+          </div>
+          <div class="section-actions"><a href="#projects" class="button" data-i18n="ctaCourseProjects">See projects in practice</a><a href="#contact" class="button" data-i18n="ctaContact">Get in touch</a></div>
+        </section>
+        <section id="experience" class="detail-section" aria-labelledby="experience-heading" tabindex="-1">
+          <div class="section-title"><span class="section-prefix" aria-hidden="true">04 //</span><h2 data-i18n="experienceTitle" id="experience-heading">Experience beyond the classroom</h2></div>
+          <div class="experience-list">
+            <article>
+              <p class="eyebrow" lang="en">ZARA</p>
+              <h3 data-i18n="zaraRole">Sales Associate</h3>
+              <p data-i18n="zaraPeriod" class="muted">July–December 2025</p>
+              <p data-i18n="zaraDescription">Helped customers choose products, sizes, and styles; handled questions and complaints, replenished stock, and supported inventory counts. Worked toward individual and team sales targets.</p>
+            </article>
+            <article>
+              <h3 data-i18n="usRole">Customer service in the United States</h3>
+              <p data-i18n="usDescription">Worked as a waiter and receptionist, gaining experience in an international environment and strengthening communication, teamwork, and adaptability.</p>
+            </article>
+          </div>
+          <div class="section-actions"><a href="#skills" class="button" data-i18n="ctaExploreSkills">Explore my skills</a><a href="#contact" class="button" data-i18n="ctaContact">Get in touch</a></div>
+        </section>
+        <section id="skills" class="content-section" aria-labelledby="skills-heading" tabindex="-1">
+          <div class="section-heading">
+            <div class="section-title"><span class="section-prefix" aria-hidden="true">05 //</span><h2 data-i18n="skillsTitle" id="skills-heading">Skills in practice</h2></div>
+            <p data-i18n="programmingLanguages">Programming languages</p>
+            <p class="tech-stack" lang="en">Python · SQL · C++ · Java · JavaScript · TypeScript</p>
+          </div>
+          <div class="skill-grid">
+            <article class="skill-card">
+              <h3 data-i18n="skillBackend">Backend &amp; databases</h3>
+              <p class="tech-stack" lang="en">Python · Java · Django · DRF · SQL · MongoDB</p>
+              <p data-i18n="skillBackendContext">REST API, authentication and database models in the movie application; role modeling in the Java university system.</p>
+            </article>
+            <article class="skill-card">
+              <h3 data-i18n="skillFrontend">Frontend development</h3>
+              <p class="tech-stack" lang="en">Angular · TypeScript · JavaScript · HTML/CSS</p>
+              <p data-i18n="skillFrontendContext">Angular components, routing, and HTTP integration in the movie application.</p>
+            </article>
+            <article class="skill-card">
+              <h3 data-i18n="skillML">Data &amp; machine learning</h3>
+              <p class="tech-stack" lang="en">pandas · scikit-learn · Jupyter Notebook</p>
+              <p data-i18n="skillMLContext">Data analysis, statistics, model comparison, and risk ranking in the telecom churn project.</p>
+            </article>
+            <article class="skill-card">
+              <h3 data-i18n="skillTools">Tools &amp; collaboration</h3>
+              <p class="tech-stack" lang="en">Git · GitHub · Linux · Postman</p>
+              <p data-i18n="skillToolsContext">Git/GitHub, Postman and Linux basics; teamwork, responsibility, handling information, and learning quickly.</p>
+            </article>
+          </div>
+          <div class="spoken-languages">
+            <h3 data-i18n="spokenTitle">Languages I use</h3>
+            <ul>
+              <li data-i18n="spokenKazakh">Kazakh · native</li>
+              <li data-i18n="spokenRussian">Russian · fluent</li>
+              <li data-i18n="spokenEnglish">English · C1 / Advanced</li>
+            </ul>
+          </div>
+          <div class="section-actions"><a href="#projects" class="button" data-i18n="ctaViewProjects">View projects</a><a href="#contact" class="button" data-i18n="ctaContact">Get in touch</a></div>
+        </section>
+        <section id="contact" class="contact-section" aria-labelledby="contact-heading" tabindex="-1">
+          <div>
+            <div class="section-title"><span class="section-prefix" aria-hidden="true">06 //</span><h2 data-i18n="contactTitle" id="contact-heading">Let’s connect</h2></div>
+            <p data-i18n="contactIntro">You can find my work on GitHub or contact me by email or Telegram.</p>
+          </div>
+          <div class="contact-links">
+            <a href="https://github.com/dizhanw" target="_blank" rel="noopener noreferrer"><span data-i18n="githubLabel">GitHub profile</span><span class="contact-handle" lang="en">github.com/dizhanw</span></a>
+            <a href="mailto:dizhanm@gmail.com"><span data-i18n="emailLabel">Send an email</span><span class="contact-handle" lang="en">dizhanm@gmail.com</span></a>
+            <a href="https://t.me/dizhanw" target="_blank" rel="noopener noreferrer"><span data-i18n="telegramLabel">Message on Telegram</span><span class="contact-handle" lang="en">@dizhanw</span></a>
+          </div>
+          <div class="section-actions"><a href="#projects" class="button" data-i18n="ctaViewProjects">View projects</a><a href="#top" class="button" data-i18n="ctaBackTop">Back to top</a></div>
+        </section>
+      </main>
+      <footer class="site-footer">
+        <p data-i18n="footer" class="footer-label">Dizhan Mashirov · Personal portfolio · TSIS #01</p>
+        <h2 data-i18n="privacyTitle">Privacy</h2>
+        <p data-i18n="privacy">The application uses no tracking cookies or analytics and stores only your language preference in this browser. InfinityFree hosting uses the mandatory technical __test cookie for browser verification and may keep server access logs containing IP addresses, requested URLs, and user-agent information for security and performance monitoring.</p>
+        <a href="#top" data-i18n="top">Back to top</a>
+      </footer>
     </div>
-  </header>
-  <div class="page">
-    <nav class="section-nav" aria-label="Sections" data-i18n-label="navigation">
-      <a href="#about" data-i18n="aboutNav">About</a>
-      <a href="#education" data-i18n="educationNav">Education</a>
-      <a href="#skills" data-i18n="skillsNav">Technologies</a>
-    </nav>
-    <main id="main" tabindex="-1">
-      <section id="about" class="intro" aria-labelledby="intro-heading">
-        <p class="eyebrow" data-i18n="eyebrow">KBTU · Almaty</p>
-        <h1 id="intro-heading" data-i18n="heading">Software Engineering student</h1>
-        <p class="lede" data-i18n="intro">I study at the Kazakh-British Technical University (KBTU) in Almaty.</p>
-      </section>
-      <section id="education" class="detail-section" aria-labelledby="education-heading">
-        <h2 id="education-heading" data-i18n="educationTitle">Education</h2>
-        <div>
-          <p class="degree" data-i18n="degree">Bachelor’s studies</p>
-          <h3 data-i18n="program">Computer Systems and Software</h3>
-          <p data-i18n="university">Kazakh-British Technical University</p>
-          <p class="muted" data-i18n="location">Almaty, Kazakhstan</p>
-        </div>
-      </section>
-      <section id="skills" class="detail-section" aria-labelledby="skills-heading">
-        <h2 id="skills-heading" data-i18n="skillsTitle">Technologies</h2>
-        <div>
-          <p data-i18n="skillsIntro">My tech stack:</p>
-          <p class="stack" data-i18n="stack">Java, Python, C, SQL, JavaScript, Git</p>
-        </div>
-      </section>
-    </main>
-    <footer class="site-footer">
-      <p class="footer-label" data-i18n="footer">Personal portfolio · TSIS #01</p>
-      <h2 data-i18n="privacyTitle">Privacy</h2>
-      <p data-i18n="privacy">The application uses no tracking cookies or analytics and stores only your language preference in this browser. InfinityFree hosting uses the mandatory technical __test cookie for browser verification and may keep server access logs containing IP addresses, requested URLs, and user-agent information for security and performance monitoring.</p>
-      <a href="#top" data-i18n="top">Back to top</a>
-    </footer>
-  </div>
-  <p id="language-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
-</body>
+    <p id="language-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
+    </p>
+  </body>
 </html>

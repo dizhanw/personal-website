@@ -7,12 +7,16 @@
   const buttons = document.querySelectorAll('[data-language]');
   const status = document.getElementById('language-status');
   const textNodes = document.querySelectorAll('[data-i18n]');
+  const altNodes = document.querySelectorAll('[data-i18n-alt]');
   const labelNodes = document.querySelectorAll('[data-i18n-label]');
   const metadataNodes = document.querySelectorAll('[data-i18n-content]');
   const ogLocale = document.querySelector('meta[property="og:locale"]');
   const ogAlternates = document.querySelectorAll('meta[property="og:locale:alternate"]');
   const header = document.querySelector('header');
   const sections = Array.from(document.querySelectorAll('main > section'));
+  const sectionLinks = document.querySelectorAll('a[href^="#"]');
+  const scrollTargets = new Map(Array.from(document.querySelectorAll('[id]'), (element) => [element.id, element]));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const ogLocales = { kk: 'kk_KZ', ru: 'ru_RU', en: 'en_US' };
   const isSupported = (locale) => Object.hasOwn(translations, locale);
   let currentLocale;
@@ -62,6 +66,9 @@
       element.textContent = content[element.dataset.i18n];
       element.lang = contentLanguages[element.dataset.i18n];
     });
+    altNodes.forEach((element) => {
+      element.setAttribute('alt', content[element.dataset.i18nAlt]);
+    });
     labelNodes.forEach((element) => {
       element.setAttribute('aria-label', content[element.dataset.i18nLabel]);
       element.lang = contentLanguages[element.dataset.i18nLabel];
@@ -83,6 +90,24 @@
       status.textContent = content.changed;
     }
   }
+
+  function navigateToSection(event, link) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const fragment = link.getAttribute('href');
+    const target = scrollTargets.get(fragment.slice(1));
+    if (!target) return;
+    event.preventDefault();
+    const top = target.id === 'top' ? 0
+      : Math.max(0, window.scrollY + target.getBoundingClientRect().top
+        - header.getBoundingClientRect().bottom - 16);
+    if (window.location.hash !== fragment) window.history.pushState(null, '', fragment);
+    target.focus({ preventScroll: true });
+    window.scrollTo({ left: 0, top, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+  }
+
+  sectionLinks.forEach((link) => {
+    link.addEventListener('click', (event) => navigateToSection(event, link));
+  });
 
   let initialLocale = 'en';
   try {

@@ -162,11 +162,14 @@ function allFiles(directory = root) {
 
 // Execute the actual controller with a deliberately minimal DOM adapter. This
 // verifies logic and event wiring; it cannot measure browser layout or focus paint.
-function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked = false, missingStorage = false, dictionary = translations, layout = {}, hash = '', initialScroll = 240 } = {}) {
+function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked = false, missingStorage = false, dictionary = translations, layout = {}, hash = '', initialScroll = 240, reducedMotion = false } = {}) {
   function element(node) {
     const attributes = { ...node.attributes };
     return {
       attributes,
+      id: attributes.id || '',
+      getAttribute(name) { return attributes[name] ?? null; },
+      focus() { document.activeElement = this; },
       content: attributes.content,
       dataset: Object.fromEntries(Object.entries(attributes).filter(([key]) => key.startsWith('data-')).map(([key, value]) => [key.slice(5).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), value])),
       textContent: text(node),
@@ -188,13 +191,16 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
   const buttons = find('data-language');
   const content = find('data-i18n');
   const labels = find('data-i18n-label');
+  const altNodes = find('data-i18n-alt');
   const status = nodes.find((node) => node.attributes.id === 'language-status');
   const meta = nodes.find((node) => node.attributes.name === 'description');
   const metadata = find('data-i18n-content');
   const ogLocale = nodes.find((node) => node.attributes.property === 'og:locale');
   const ogAlternates = nodes.filter((node) => node.attributes.property === 'og:locale:alternate');
   const header = nodes[elements.findIndex((node) => node.tag === 'header')];
-  const sections = nodes.filter((node) => ['about', 'education', 'skills'].includes(node.attributes.id));
+  const sections = nodes.filter((node, index) => elements[index].tag === 'section' && elements[index].parent?.tag === 'main');
+  const links = nodes.filter((node, index) => elements[index].tag === 'a' && node.attributes.href?.startsWith('#'));
+  const ids = nodes.filter((node) => node.id);
   const queries = [];
   const rootNode = nodes[elements.findIndex((node) => node.tag === 'html')];
   const classes = new Set();
@@ -213,8 +219,8 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
     activeElement: buttons[0],
     querySelectorAll(selector) {
       queries.push(selector);
-      const values = { '[data-language]': buttons, '[data-i18n]': content, '[data-i18n-label]': labels,
-        'main > section': sections, '[data-i18n-content]': metadata, 'meta[property="og:locale:alternate"]': ogAlternates };
+      const values = { '[data-language]': buttons, '[data-i18n]': content, '[data-i18n-label]': labels, '[data-i18n-alt]': altNodes,
+        'main > section': sections, 'a[href^="#"]': links, '[id]': ids, '[data-i18n-content]': metadata, 'meta[property="og:locale:alternate"]': ogAlternates };
       assert.ok(Object.hasOwn(values, selector), `Unexpected selector: ${selector}`);
       return values[selector];
     },
@@ -222,12 +228,12 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
     getElementById(id) { assert.equal(id, 'language-status'); return status; },
   };
   const scrolls = [];
-  const window = { portfolioTranslations: dictionary, location: { hash }, innerHeight: 700, scrollX: 0, scrollY: initialScroll, scrollTo(position) { scrolls.push(position); this.scrollX = position.left; this.scrollY = position.top; } };
+  const window = { portfolioTranslations: dictionary, location: { hash }, history: { pushState(_state, _unused, fragment) { window.location.hash = fragment; } }, matchMedia() { return { matches: reducedMotion }; }, innerHeight: 700, scrollX: 0, scrollY: initialScroll, scrollTo(position) { scrolls.push(position); this.scrollX = position.left; this.scrollY = position.top; } };
   const context = { window, document };
   if (accessBlocked) Object.defineProperty(context, 'localStorage', { get() { throw new Error('Storage getter denied'); } });
   else if (!missingStorage) context.localStorage = storage;
   vm.runInNewContext(app, context, { timeout: 1000 });
-  return { document, rootNode, buttons, content, labels, status, store, operations, scrolls, classes, meta, metadata, ogLocale, ogAlternates, queries, window, sections, header };
+  return { document, rootNode, buttons, content, labels, status, store, operations, scrolls, classes, meta, metadata, ogLocale, ogAlternates, queries, window, sections, header, altNodes, links };
 }
 
 function assertLanguage(state, locale) {
@@ -239,6 +245,7 @@ function assertLanguage(state, locale) {
   assert.equal(state.ogLocale.content, ogLocales[locale]);
   assert.deepEqual(state.ogAlternates.map((node) => node.content).sort(), Object.entries(ogLocales).filter(([code]) => code !== locale).map(([, value]) => value).sort());
   for (const node of state.content) assert.equal(node.textContent, translations[locale][node.dataset.i18n]);
+  for (const node of state.altNodes) assert.equal(node.attributes.alt, translations[locale][node.dataset.i18nAlt]);
   for (const node of state.labels) assert.equal(node.attributes['aria-label'], translations[locale][node.dataset.i18nLabel]);
   assert.equal(state.buttons.filter((button) => button.attributes['aria-pressed'] === 'true').length, 1);
   assert.equal(state.buttons.find((button) => button.dataset.language === locale).attributes['aria-pressed'], 'true');
@@ -247,7 +254,7 @@ function assertLanguage(state, locale) {
 test('FR-04 / NFR-06: English keys exist in all locales with intact Unicode and nonempty strings', () => {
   validateTranslations(translations);
   for (const node of elements) {
-    for (const attribute of ['data-i18n', 'data-i18n-label', 'data-i18n-content']) {
+    for (const attribute of ['data-i18n', 'data-i18n-label', 'data-i18n-content', 'data-i18n-alt']) {
       if (node.attributes[attribute]) assert.ok(Object.hasOwn(translations.en, node.attributes[attribute]));
     }
   }
@@ -269,7 +276,7 @@ test('Translation validator rejects missing, empty, undefined and corrupt values
 test('AC-01 / NFR-02: landmarks, headings, metadata, English fallback and synchronized content', () => {
   for (const tag of ['html', 'head', 'body', 'header', 'nav', 'main', 'footer', 'title']) assert.equal(tagged(tag).length, 1, tag);
   assert.equal(tagged('h1').length, 1);
-  assert.equal(tagged('section').length, 3);
+  assert.deepEqual(tagged('section').map((node) => node.attributes.id), ['about', 'projects', 'education', 'courses', 'experience', 'skills', 'contact']);
   assert.equal(tagged('html')[0].attributes.lang, 'en');
   const title = text(tagged('title')[0]).trim();
   assert.ok(title.length >= 15 && /KBTU|ҚБТУ|КБТУ/.test(title), 'Meaningful role-specific title');
@@ -414,8 +421,13 @@ test('FR-07: anchors and relative assets resolve without invented destinations',
       assert.ok(value.trim());
       if (value.startsWith('#')) assert.ok(ids.has(value.slice(1)), 'Anchor must resolve');
       else if (!value.startsWith('data:')) {
-        assert.ok(!/^(?:https?:)?\/\//i.test(value), 'MVP has no external assets or contact links');
-        assert.ok(fs.existsSync(path.join(root, value)), 'Local asset must exist');
+        const approvedContacts = new Set(['https://github.com/dizhanw', 'https://t.me/dizhanw', 'mailto:dizhanm@gmail.com']);
+        if (/^(?:https?:|mailto:)/i.test(value)) {
+          assert.equal(node.tag, 'a', 'Remote assets remain prohibited');
+          assert.ok(approvedContacts.has(value), 'Only owner-supplied CV contacts are allowed');
+        } else {
+          assert.ok(fs.existsSync(path.join(root, value)), 'Local asset must exist');
+        }
       }
     }
   }
@@ -430,8 +442,13 @@ test('NFR-01 / NFR-02 / NFR-05: declared responsive/motion rules, contrast and t
       .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
       .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
   }
-  for (const key of ['ink', 'muted', 'accent']) assert.ok((luminance(colors.paper) + 0.05) / (luminance(colors[key]) + 0.05) >= 4.5, `${key} text contrast`);
-  const bytes = ['index.html', 'styles.css', 'app.js', 'translations.js', 'favicon.svg'].reduce((sum, file) => sum + fs.statSync(path.join(root, file)).size, 0);
+  const ratio = (one, two) => (Math.max(luminance(one), luminance(two)) + .05) / (Math.min(luminance(one), luminance(two)) + .05);
+  for (const background of ['paper', 'surface']) {
+    for (const key of ['ink', 'muted', 'accent', 'success']) assert.ok(ratio(colors[background], colors[key]) >= 4.5, `${key} text on ${background}`);
+    assert.ok(ratio(colors[background], colors['control-border']) >= 3, `Control outline on ${background}`);
+  }
+  assert.ok(ratio(colors.accent, colors.paper) >= 4.5, 'Primary button text contrast');
+  const bytes = ['index.html', 'styles.css', 'app.js', 'translations.js', 'favicon.svg', 'assets/images/dizhan-portrait.webp'].reduce((sum, file) => sum + fs.statSync(path.join(root, file)).size, 0);
   assert.ok(bytes <= 500000, 'Uncompressed runtime already below compressed transfer budget');
 });
 
@@ -498,8 +515,8 @@ test('AC-04 regression: retain navigated section offset when translation and sti
 
 test('AC-04 regression: stale fragment uses current visible section; top and footer remain stable', () => {
   const state = boot({ initialScroll: 0, hash: '#skills', layout: {
-    en: { education: { top: 500 }, skills: { top: 1000 } },
-    ru: { education: { top: 600 }, skills: { top: 1200 } },
+    en: { education: { top: 500 }, skills: { top: 2000 } },
+    ru: { education: { top: 600 }, skills: { top: 2200 } },
   } });
   state.window.scrollY = 520;
   state.buttons.find((node) => node.dataset.language === 'ru').click();
@@ -553,5 +570,74 @@ test('Review security/privacy: early self-only meta CSP and hosting disclosure i
     assert.match(translations[locale].privacy, /InfinityFree/);
     assert.match(translations[locale].privacy, /__test/);
     assert.match(translations[locale].privacy, /IP/);
+  }
+});
+
+
+test('Expanded portfolio: verified course categories, current status, projects and safe CV contacts', () => {
+  const completed = elements.filter((node) => node.attributes['data-course-status'] === 'completed');
+  const current = elements.filter((node) => node.attributes['data-course-status'] === 'in-progress');
+  assert.equal(completed.length, 21, 'Distinct completed courses: repeated semester enrollments are consolidated');
+  assert.equal(current.length, 6, 'Autumn 2026 courses must remain in progress');
+  assert.equal(tagged('details').filter((node) => node.attributes.class?.includes('course-group')).length, 6);
+  assert.equal(tagged('summary').filter((node) => node.parent.attributes.class?.includes('course-group')).length, 6);
+  assert.ok(tagged('details').some((node) => node.attributes.class === 'about-details'));
+  for (const summary of tagged('summary')) assert.ok(text(summary).trim());
+  for (const node of current) assert.ok(text(node).includes('2026–2027'));
+  for (const id of ['movie-heading', 'churn-heading', 'university-heading']) {
+    assert.ok(elements.some((node) => node.attributes.id === id));
+  }
+  assert.ok(!/\bGPA\b|tel:|\.pdf(?:["?#]|$)/i.test(html), 'No grades, phone links or original CV download');
+  assert.ok(tagged('a').some((node) => node.attributes.href === '#projects' && node.parent?.attributes.class === 'actions'));
+  const portrait = tagged('img').find((node) => node.attributes.src === 'assets/images/dizhan-portrait.webp');
+  assert.equal(portrait.attributes.width, '484');
+  assert.equal(portrait.attributes.height, '605');
+  assert.equal(portrait.attributes.alt, translations.en.photoAlt);
+  assert.equal(portrait.attributes['data-i18n-alt'], 'photoAlt');
+});
+
+
+test('Developer navigation: contextual links use measured header offsets, focus, fragments and reduced motion', () => {
+  for (const locale of locales) {
+    for (const motion of [false, true]) {
+      const state = boot({ saved: locale, initialScroll: 0, reducedMotion: motion, layout: {
+        [locale]: { headerHeight: 117, education: { top: 1800 }, skills: { top: 3200 } },
+      } });
+      for (const id of ['education', 'skills']) {
+        const link = state.links.find((node) => node.attributes.href === '#'+id);
+        let prevented = false;
+        link.click({ button: 0, preventDefault() { prevented = true; } });
+        assert.equal(prevented, true);
+        assert.equal(state.window.location.hash, '#'+id);
+        const target = state.sections.find((node) => node.id === id);
+        assert.equal(state.document.activeElement, target);
+        assert.equal(target.getBoundingClientRect().top, 117 + 16);
+        assert.equal(state.scrolls.at(-1).behavior, motion ? 'instant' : 'smooth');
+      }
+      state.links.find((node) => node.attributes.href === '#top').click({ button: 0, preventDefault() {} });
+      assert.equal(state.window.scrollY, 0);
+      const currentHash = state.window.location.hash;
+      state.links.find((node) => node.attributes.href === '#education').click({ button: 0, ctrlKey: true, preventDefault() { assert.fail('Modified clicks keep native behavior'); } });
+      assert.equal(state.window.location.hash, currentHash);
+    }
+  }
+});
+
+test('Developer theme: dark surfaces, truthful profile, localized CTAs and unchanged CSP', () => {
+  assert.ok(tagged('meta').some((node) => node.attributes.name === 'color-scheme' && node.attributes.content === 'dark'));
+  for (const color of ['#0b0f17','#111827','#1f2937','#e5e7eb','#38bdf8','#10b981']) assert.ok(css.toLowerCase().includes(color));
+  assert.match(css, /--mono:[^;]*ui-monospace[^;]*Menlo[^;]*Consolas/);
+  assert.match(css, /radial-gradient/);
+  assert.ok(!/url\(\s*['"]?https?:/i.test(css), 'No external CSS asset');
+  assert.equal(tagged('aside').filter((node) => node.attributes.class === 'profile-card').length, 1);
+  for (const locale of locales) {
+    for (const key of ['profileStatus','profileLocation','profileFocus','ctaViewProjects','ctaEducation','ctaExploreSkills','ctaContact','ctaBackTop']) assert.ok(translations[locale][key]?.trim());
+    assert.ok(!translations[locale].profileStatus.includes('open_to'), 'Do not fabricate job-seeking status');
+  }
+  for (const id of ['about','projects','education','courses','experience','skills','contact']) {
+    const section = tagged('section').find((node) => node.attributes.id === id);
+    assert.equal(section.attributes.tabindex, '-1');
+    const sourceLinks = elements.filter((node) => node.tag === 'a' && node.attributes.href?.startsWith('#'));
+    assert.ok(sourceLinks.some((node) => { let parent=node.parent; while(parent) { if(parent===section) return true; parent=parent.parent; } return false; }), `${id}: contextual navigation`);
   }
 });
