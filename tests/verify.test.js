@@ -231,7 +231,7 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
       assert.ok(Object.hasOwn(values, selector), `Unexpected selector: ${selector}`);
       return values[selector];
     },
-    querySelector(selector) { queries.push(selector); if (selector === '[data-sports-toggle]') return sportsToggle; if (selector === 'header') return header; assert.equal(selector, 'meta[property="og:locale"]'); return ogLocale; },
+    querySelector(selector) { queries.push(selector); if (selector === '[data-minesweeper]') return null; if (selector === '[data-sports-toggle]') return sportsToggle; if (selector === 'header') return header; assert.equal(selector, 'meta[property="og:locale"]'); return ogLocale; },
     getElementById(id) { assert.equal(id, 'language-status'); return status; },
   };
   const scrolls = [];
@@ -298,7 +298,7 @@ test('Translation validator rejects missing, empty, undefined and corrupt values
 test('AC-01 / NFR-02: landmarks, headings, metadata, English fallback and synchronized content', () => {
   for (const tag of ['html', 'head', 'body', 'header', 'nav', 'main', 'footer', 'title']) assert.equal(tagged(tag).length, 1, tag);
   assert.equal(tagged('h1').length, 1);
-  assert.deepEqual(tagged('section').map((node) => node.attributes.id), ['about', 'projects', 'education', 'courses', 'experience', 'skills', 'contact']);
+  assert.deepEqual(tagged('section').map((node) => node.attributes.id), ['about', 'projects', 'education', 'courses', 'experience', 'skills', 'minesweeper', 'contact']);
   assert.equal(tagged('html')[0].attributes.lang, 'en');
   const title = text(tagged('title')[0]).trim();
   assert.ok(title.length >= 15 && /KBTU|ҚБТУ|КБТУ/.test(title), 'Meaningful role-specific title');
@@ -378,7 +378,7 @@ test('NFR-03 / NFR-04: safe rendering, no tracking, and only locale persistence'
     assert.ok(Object.keys(node.attributes).every((key) => !/^on/i.test(key)), 'No inline event handlers');
   }
   const scripts = tagged('script');
-  assert.deepEqual(scripts.map((node) => node.attributes.src), ['translations.js', 'app.js']);
+  assert.deepEqual(scripts.map((node) => node.attributes.src), ['translations.js', 'minesweeper.js', 'app.js']);
   assert.ok(scripts.every((node) => Object.hasOwn(node.attributes, 'defer')));
   assert.deepEqual(blankLinkIssues(html), []);
   const state = boot();
@@ -471,7 +471,7 @@ test('NFR-01 / NFR-02 / NFR-05: declared responsive/motion rules, contrast and t
     assert.ok(ratio(colors[background], colors['control-border']) >= 3, `Control outline on ${background}`);
   }
   assert.ok(ratio(colors.accent, colors.paper) >= 4.5, 'Primary button text contrast');
-  const bytes = ['index.html', 'styles.css', 'app.js', 'translations.js', 'favicon.svg', 'assets/images/dizhan-portrait.webp'].reduce((sum, file) => sum + fs.statSync(path.join(root, file)).size, 0);
+  const bytes = ['index.html', 'styles.css', 'app.js', 'translations.js', 'minesweeper.js', 'favicon.svg', 'assets/images/dizhan-portrait.webp'].reduce((sum, file) => sum + fs.statSync(path.join(root, file)).size, 0);
   assert.ok(bytes <= 500000, 'Uncompressed runtime already below compressed transfer budget');
 });
 
@@ -659,7 +659,7 @@ test('Developer theme: dark surfaces, truthful profile, localized CTAs and uncha
     for (const key of ['profileStatus','profileLocation','profileFocus','ctaViewProjects','ctaEducation','ctaExploreSkills','ctaContact','ctaBackTop']) assert.ok(translations[locale][key]?.trim());
     assert.ok(!translations[locale].profileStatus.includes('open_to'), 'Do not fabricate job-seeking status');
   }
-  for (const id of ['about','projects','education','courses','experience','skills','contact']) {
+  for (const id of ['about','projects','education','courses','experience','skills','minesweeper','contact']) {
     const section = tagged('section').find((node) => node.attributes.id === id);
     assert.equal(section.attributes.tabindex, '-1');
     const sourceLinks = elements.filter((node) => node.tag === 'a' && node.attributes.href?.startsWith('#'));
@@ -731,4 +731,110 @@ test('Personal about view: current interests, career choice and controllable acc
   }
   assert.match(css, /\.sports-motion\s*\{\s*animation-play-state:\s*paused/);
   assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*\.sports-motion\s*\{\s*animation:\s*none\s*!important/);
+});
+
+const { Game } = require('../minesweeper.js');
+const makeGame = (options = {}) => new Game({ random: () => 0.5, ...options });
+
+test('Minesweeper: intermediate board, safe opening, exact counts and non-repeating layouts', () => {
+  const game = makeGame();
+  assert.equal(game.cells.length, 256);
+  assert.equal(game.state, 'ready');
+  game.reveal(119);
+  assert.equal(game.cells.filter((cell) => cell.mine).length, 40);
+  for (const index of [119, ...game.neighbors(119)]) assert.equal(game.cells[index].mine, false);
+  assert.ok(game.opened > 1);
+  game.cells.forEach((cell, index) => {
+    const y = Math.floor(index / 16), x = index % 16;
+    const expected = game.cells.filter((other, n) => other.mine && n !== index && Math.abs(Math.floor(n / 16) - y) <= 1 && Math.abs(n % 16 - x) <= 1).length;
+    assert.equal(cell.adjacent, expected);
+  });
+  const next = makeGame({ previousLayout: game.signature });
+  next.reveal(119);
+  assert.notEqual(next.signature, game.signature, 'Repeated random output still produces a different board');
+  assert.equal(next.cells.filter((cell) => cell.mine).length, 40);
+});
+
+test('Minesweeper: flags, invalid actions, flag limit and victory lock', () => {
+  const game = makeGame();
+  game.toggleFlag(0);
+  assert.equal(game.reveal(0), false);
+  assert.equal(game.state, 'ready');
+  for (let i = 1; i < 40; i++) game.toggleFlag(i);
+  assert.equal(game.toggleFlag(40), false);
+  assert.equal(game.flags, 40);
+  for (let i = 0; i < 40; i++) game.toggleFlag(i);
+  for (const invalid of [-1, 256, 1.5, NaN]) {
+    assert.equal(game.reveal(invalid), false);
+    assert.equal(game.toggleFlag(invalid), false);
+    assert.equal(game.chord(invalid), false);
+  }
+  game.reveal(0);
+  assert.equal(game.toggleFlag(0), false);
+  game.cells.forEach((cell, index) => { if (!cell.mine) game.reveal(index); });
+  assert.equal(game.state, 'won');
+  assert.equal(game.opened, 216);
+  assert.equal(game.flags, 40);
+  assert.ok(game.cells.filter((cell) => cell.mine).every((cell) => cell.flagged));
+  assert.equal(game.toggleFlag(255), false);
+  assert.equal(game.reveal(255), false);
+});
+
+test('Minesweeper: loss reveals mines and a new instance resets all gameplay state', () => {
+  const game = makeGame();
+  game.reveal(0);
+  const mine = game.cells.findIndex((cell) => cell.mine);
+  game.reveal(mine);
+  assert.equal(game.state, 'lost');
+  assert.equal(game.exploded, mine);
+  assert.ok(game.cells.filter((cell) => cell.mine).every((cell) => cell.revealed));
+  const signature = game.signature;
+  assert.equal(game.toggleFlag(mine), false);
+  assert.equal(game.reveal(255), false);
+  assert.equal(game.signature, signature);
+  const fresh = makeGame({ previousLayout: signature });
+  assert.equal(fresh.state, 'ready');
+  assert.equal(fresh.flags, 0);
+  assert.equal(fresh.opened, 0);
+  assert.ok(fresh.cells.every((cell) => !cell.mine && !cell.revealed && !cell.flagged));
+});
+
+test('Minesweeper: chording opens safe neighbors; incorrect flags can trigger a mine', () => {
+  for (const incorrect of [false, true]) {
+    const game = makeGame();
+    game.reveal(0);
+    const index = game.cells.findIndex((cell, index) => {
+      const neighbors = game.neighbors(index);
+      return cell.revealed && cell.adjacent > 0
+        && neighbors.filter((n) => !game.cells[n].mine && !game.cells[n].revealed).length >= cell.adjacent;
+    });
+    assert.ok(index >= 0, 'Fixture has a numbered frontier');
+    const neighbors = game.neighbors(index);
+    assert.equal(game.chord(index), false, 'No matching flag count');
+    const flags = incorrect ? neighbors.filter((n) => !game.cells[n].mine && !game.cells[n].revealed).slice(0, game.cells[index].adjacent)
+      : neighbors.filter((n) => game.cells[n].mine);
+    flags.forEach((n) => game.toggleFlag(n));
+    const opened = game.opened;
+    assert.equal(game.chord(index), true);
+    if (incorrect) assert.equal(game.state, 'lost');
+    else { assert.notEqual(game.state, 'lost'); assert.ok(game.opened > opened); }
+  }
+});
+
+test('Minesweeper: invalid configurations rejected and accessible localized controls declared', () => {
+  for (const options of [{ rows: 0 }, { columns: 100 }, { mines: 0 }, { mines: 256 }, { random: null }]) assert.throws(() => new Game(options), RangeError);
+  const nav = tagged('nav').find((node) => node.attributes.class === 'section-nav');
+  const anchors = nav.children.filter((node) => typeof node !== 'string');
+  assert.deepEqual(anchors.slice(-2).map((node) => node.attributes.href), ['#minesweeper', '#contact']);
+  const board = elements.find((node) => Object.hasOwn(node.attributes, 'data-game-board'));
+  assert.equal(board.attributes.role, 'grid');
+  assert.equal(board.attributes['aria-rowcount'], '16');
+  assert.equal(board.attributes['aria-colcount'], '16');
+  const status = elements.find((node) => Object.hasOwn(node.attributes, 'data-game-message'));
+  assert.equal(status.attributes['aria-live'], 'polite');
+  for (const locale of locales) {
+    assert.ok(translations[locale].gameTitle);
+    assert.ok(translations[locale].gameKeyboard);
+    assert.ok(translations[locale].gameCellLabel.includes('{state}'));
+  }
 });

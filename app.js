@@ -27,6 +27,7 @@
   const ogLocales = { kk: 'kk_KZ', ru: 'ru_RU', en: 'en_US' };
   const isSupported = (locale) => Object.hasOwn(translations, locale);
   let currentLocale;
+  let minesweeperUI;
 
   function captureReadingPosition() {
     const position = { left: window.scrollX, top: window.scrollY };
@@ -88,6 +89,7 @@
       sportsToggle.lang = contentLanguages[sportsPaused ? 'resumeSports' : 'pauseSports'];
     }
     currentLocale = locale;
+    if (minesweeperUI) minesweeperUI.refreshLanguage();
     // Geometry reads flush layout. Retain the section's offset from the current
     // header, including when a translated brand makes the header wrap.
     const top = position.section
@@ -172,6 +174,16 @@
   root.classList.add('single-view');
   syncView();
   applyLanguage(initialLocale);
+  const gameHost = document.querySelector('[data-minesweeper]');
+  if (gameHost && window.PortfolioMinesweeper) {
+    minesweeperUI = window.PortfolioMinesweeper.mount(gameHost, {
+      locale: () => currentLocale,
+      text: (key) => {
+        const value = translations[currentLocale][key];
+        return typeof value === 'string' && value.trim() ? value : translations.en[key];
+      },
+    });
+  }
   buttons.forEach((button) => {
     button.disabled = false;
     button.addEventListener('click', () => {

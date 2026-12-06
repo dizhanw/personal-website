@@ -191,3 +191,33 @@ main > section[hidden] { display: none !important; }
   .sports-motion { animation: none !important; }
   .sports-toggle { display: none; }
 }
+
+.minesweeper { min-width: 0; padding: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; }
+.game-difficulty { font-family: var(--mono); color: var(--success); }
+.game-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
+.game-metric { display: grid; gap: .3rem; color: var(--muted); font: .8125rem/1.6 var(--mono); }
+.game-counter { color: var(--success); font: 1.75rem/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.game-controls { display: flex; flex-wrap: wrap; gap: .65rem; }
+.game-controls button { cursor: pointer; }
+.game-controls button[aria-pressed="true"] { color: var(--paper); background: var(--success); border-color: var(--success); }
+.game-help { color: var(--muted); font-size: .875rem; line-height: 1.75; margin-top: 1.25rem; }
+.game-message { min-height: 2.5rem; margin: 1rem 0 .5rem; color: var(--accent); font-size: .9375rem; }
+.game-message[data-state="lost"] { color: #fda4af; }
+.game-message[data-state="won"] { color: var(--success); }
+.mine-viewport { max-width: 100%; max-height: min(70vh, 48rem); overflow: auto; overscroll-behavior: contain; border: 1px solid var(--control-border); border-radius: .3rem; background: var(--paper); }
+.mine-board { display: grid; width: max-content; gap: 2px; padding: 10px; }
+.mine-row { display: grid; grid-template-columns: repeat(16, 44px); gap: 2px; }
+.mine-cell { display: flex; justify-content: center; align-items: center; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 1px solid #64748b; border-radius: 3px; background: #253247; color: var(--ink); font: 600 1.125rem/1 var(--mono); cursor: pointer; }
+.mine-cell:hover { border-color: var(--accent); background: #33465e; }
+.mine-cell.is-open { border-color: var(--line); background: #111827; cursor: default; }
+.mine-cell.is-flagged { color: #fcd34d; }
+.mine-cell.is-exploded, .mine-cell.is-wrong { color: #ffe4e6; background: #881337; border-color: #fda4af; }
+.mine-cell.is-open[data-adjacent="1"] { color: #7dd3fc; }
+.mine-cell.is-open[data-adjacent="2"] { color: #6ee7b7; }
+.mine-cell.is-open[data-adjacent="3"] { color: #fda4af; }
+.mine-cell.is-open[data-adjacent="4"] { color: #c4b5fd; }
+.mine-cell.is-open[data-adjacent="5"] { color: #fdba74; }
+.mine-cell.is-open[data-adjacent="6"] { color: #67e8f9; }
+.mine-cell.is-open[data-adjacent="7"], .mine-cell.is-open[data-adjacent="8"] { color: var(--ink); }
+.mine-cell:focus-visible { position: relative; z-index: 1; outline-offset: -4px; }
+@media (min-width: 42rem) { .game-controls { margin-left: auto; } }

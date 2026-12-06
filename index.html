@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="styles.css">
     <script src="translations.js" defer>
     </script>
+    <script src="minesweeper.js" defer></script>
     <script src="app.js" defer>
     </script>
   </head>
@@ -46,6 +47,7 @@
         <a href="#courses" data-i18n="coursesNav">Coursework</a>
         <a href="#experience" data-i18n="experienceNav">Experience</a>
         <a href="#skills" data-i18n="skillsNav">Skills</a>
+        <a href="#minesweeper" data-i18n="gameNav">Minesweeper</a>
         <a href="#contact" data-i18n="contactNav">Contact</a>
       </nav>
       <main id="main" tabindex="-1">
@@ -544,10 +546,26 @@
             <a href="#contact" class="button" data-i18n="ctaContact">Get in touch</a>
           </div>
         </section>
+        <section id="minesweeper" class="content-section" aria-labelledby="game-heading" tabindex="-1">
+          <div class="section-heading"><div class="section-title"><span class="section-prefix" aria-hidden="true">06 //</span><h2 id="game-heading" data-i18n="gameTitle">My favourite game — Minesweeper</h2></div><p class="game-difficulty" data-i18n="gameDifficulty">Intermediate · 16 × 16 · 40 mines</p></div>
+          <div class="minesweeper" data-minesweeper>
+            <div class="game-toolbar">
+              <div class="game-metric"><span id="game-mines-label" data-i18n="gameMinesLeft">Flags remaining</span><span class="game-counter" data-game-mines aria-labelledby="game-mines-label">40</span></div>
+              <div class="game-metric"><span id="game-time-label" data-i18n="gameTime">Time, seconds</span><span class="game-counter" data-game-time role="timer" aria-live="off" aria-labelledby="game-time-label">000</span></div>
+              <div class="game-controls"><button class="button primary" type="button" data-game-new data-i18n="gameNew" disabled>New game</button><button class="button" type="button" data-game-flag-mode aria-pressed="false" data-i18n="gameFlagMode" disabled>Flag mode</button></div>
+            </div>
+            <p id="game-instructions" class="game-help" data-i18n="gameInstructions">Click to open; right-click to flag. On a phone, turn on flag mode to place flags, and scroll inside the board. Your first move and its neighbours are safe. Each new game has a different layout.</p>
+            <p id="game-message" class="game-message" data-game-message role="status" aria-live="polite" aria-atomic="true"></p>
+            <p data-game-fallback data-i18n="gameUnavailable">Enable JavaScript to play Minesweeper.</p>
+            <div class="mine-viewport" role="region" aria-label="Minesweeper board, 16 rows and 16 columns" data-i18n-label="gameBoardLabel" tabindex="0"><div class="mine-board" data-game-board role="grid" aria-label="Minesweeper board, 16 rows and 16 columns" aria-rowcount="16" aria-colcount="16" aria-describedby="game-instructions game-keyboard"></div></div>
+            <p id="game-keyboard" class="game-help" data-i18n="gameKeyboard">Keyboard: arrows to move, Enter to open, Space or F to flag; Home/End move within a row. Click an open number to open its neighbours when the surrounding flag count matches.</p>
+          </div>
+          <div class="section-actions"><a href="#about" class="button" data-i18n="ctaBackTop">Back to profile</a><a href="#contact" class="button" data-i18n="ctaContact">Get in touch</a></div>
+        </section>
         <section id="contact" class="contact-section" aria-labelledby="contact-heading" tabindex="-1">
           <div>
             <div class="section-title">
-              <span class="section-prefix" aria-hidden="true">06 //</span>
+              <span class="section-prefix" aria-hidden="true">07 //</span>
               <h2 data-i18n="contactTitle" id="contact-heading">Let’s connect</h2>
             </div>
             <p data-i18n="contactIntro">You can find my work on GitHub or contact me by email or Telegram.</p>
