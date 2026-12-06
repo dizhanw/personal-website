@@ -463,10 +463,10 @@ test('FR-07: anchors and relative assets resolve without invented destinations',
       assert.ok(value.trim());
       if (value.startsWith('#')) assert.ok(ids.has(value.slice(1)), 'Anchor must resolve');
       else if (!value.startsWith('data:')) {
-        const approvedContacts = new Set(['https://github.com/dizhanw', 'https://t.me/dizhanw', 'mailto:dizhanm@gmail.com']);
+        const approvedContacts = new Set(['https://github.com/dizhanw', 'https://t.me/dizhanw', 'mailto:dizhanm@gmail.com', 'https://www.naturalearthdata.com/about/terms-of-use/']);
         if (/^(?:https?:|mailto:)/i.test(value)) {
           assert.equal(node.tag, 'a', 'Remote assets remain prohibited');
-          assert.ok(approvedContacts.has(value), 'Only owner-supplied CV contacts are allowed');
+          assert.ok(approvedContacts.has(value), 'Only approved contacts and the map source attribution are allowed');
         } else {
           assert.ok(fs.existsSync(path.join(root, value)), 'Local asset must exist');
         }
@@ -727,7 +727,7 @@ test('Personal about view: current interests, career choice and controllable acc
   assert.ok(!aboutText.includes('Django / DRF'));
   assert.ok(!aboutText.includes('My experience spans'));
   assert.ok(!elements.some((node) => node.attributes.class === 'hero-tags'));
-  assert.equal(tagged('svg').length, 2);
+  assert.equal(tagged('svg').filter((node) => node.attributes.class === 'sports-scene').length, 2);
   for (const svg of tagged('svg')) {
     assert.equal(svg.attributes['aria-hidden'], 'true');
     assert.equal(svg.attributes.focusable, 'false');
@@ -1081,4 +1081,32 @@ test('Owner-confirmed availability: internship status and language/theme privacy
   assert.match(translations.en.privacy, /language and theme/);
   assert.match(translations.ru.privacy, /язык и тему/);
   assert.match(translations.kk.privacy, /тіліңіз бен тақырыбыңызды/);
+});
+
+test('Travel map: owner-confirmed countries, accessible text and placement at the end of About', () => {
+  const about = tagged('section').find((node) => node.attributes.id === 'about');
+  const children = about.children.filter((node) => typeof node !== 'string');
+  assert.equal(children.at(-1).attributes.class, 'travel-block');
+  const list = elements.filter((node) => Object.hasOwn(node.attributes, 'data-travel-country'));
+  assert.deepEqual(list.map((node) => node.attributes['data-travel-country']), ['kz','us','tr','ge']);
+  const visited = elements.filter((node) => Object.hasOwn(node.attributes, 'data-visited-country'));
+  assert.deepEqual(visited.map((node) => node.attributes['data-visited-country']).sort(), ['ge','kz','tr','us']);
+  assert.ok(visited.every((node) => node.tag === 'path' && node.attributes.d.length > 100));
+  assert.equal(elements.filter((node) => node.attributes.class === 'map-country').length + visited.length, 177);
+  const pins = elements.filter((node) => Object.hasOwn(node.attributes, 'data-map-pin'));
+  assert.deepEqual(pins.map((node) => node.attributes['data-map-pin']), ['kz','us','tr','ge']);
+  const map = tagged('svg').find((node) => node.attributes.class === 'world-map');
+  assert.equal(map.attributes.viewbox, '0 0 1000 500');
+  assert.equal(map.attributes['aria-hidden'], 'true', 'Country list and caption provide the accessible equivalent');
+  assert.equal(map.attributes.focusable, 'false');
+  assert.deepEqual(['travelKz','travelUs','travelTr','travelGe'].map((key) => translations.ru[key]), ['Казахстан','США','Турция','Грузия']);
+  for (const locale of locales) {
+    const state = boot({saved:locale});
+    assert.equal(state.content.find((node) => node.dataset.i18n === 'travelIntro').textContent, translations[locale].travelIntro);
+    for (const key of ['travelKz','travelUs','travelTr','travelGe']) assert.ok(translations[locale][key]);
+  }
+  const credit = tagged('a').find((node) => node.attributes.class === 'map-credit');
+  assert.equal(credit.attributes.href, 'https://www.naturalearthdata.com/about/terms-of-use/');
+  assert.match(css, /\.world-map\s*\{[^}]*width:\s*100%/);
+  assert.match(css, /\.map-country\.is-visited\s*\{[^}]*fill:\s*var\(--success\)/);
 });

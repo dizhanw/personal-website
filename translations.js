@@ -192,7 +192,15 @@ window.portfolioTranslations = {
     "movieSlide5Text": "Жоба нәтижелері: клиенттік және серверлік бөліктерді бөлу, JWT арқылы аутентификация, рөлдерге негізделген қолжетімділік және Postman ішіндегі API құжаттамасы.",
     "themeToLight": "Ашық тақырып",
     "themeToDark": "Қараңғы тақырып",
-    "internshipAvailability": "Тағылымдамадан өтуге дайынмын және ұсыныстарға ашықпын."
+    "internshipAvailability": "Тағылымдамадан өтуге дайынмын және ұсыныстарға ашықпын.",
+    "travelTitle": "Мен барған елдер",
+    "travelIntro": "Менің картамдағы төрт ел: Қазақстан, АҚШ, Түркия және Грузия.",
+    "travelCount": "04 елде болдым",
+    "travelKz": "Қазақстан",
+    "travelUs": "АҚШ",
+    "travelTr": "Түркия",
+    "travelGe": "Грузия",
+    "travelCredit": "Карта деректері: Natural Earth · қоғамдық игілік"
   },
   "ru": {
     "title": "Дижан Маширов · Программная инженерия · КБТУ",
@@ -386,7 +394,15 @@ window.portfolioTranslations = {
     "movieSlide5Text": "Результаты проекта: разделение клиентской и серверной частей, JWT-аутентификация, доступ на основе ролей и документация API в Postman.",
     "themeToLight": "Светлая тема",
     "themeToDark": "Тёмная тема",
-    "internshipAvailability": "Готов и открыт к стажировкам."
+    "internshipAvailability": "Готов и открыт к стажировкам.",
+    "travelTitle": "Страны, в которых я был",
+    "travelIntro": "Четыре страны на моей карте: Казахстан, США, Турция и Грузия.",
+    "travelCount": "04 посещённые страны",
+    "travelKz": "Казахстан",
+    "travelUs": "США",
+    "travelTr": "Турция",
+    "travelGe": "Грузия",
+    "travelCredit": "Данные карты: Natural Earth · общественное достояние"
   },
   "en": {
     "title": "Dizhan Mashirov · Software Engineering · KBTU",
@@ -580,6 +596,14 @@ window.portfolioTranslations = {
     "movieSlide5Text": "The results slide highlights frontend/backend separation, JWT authentication, role-based access and Postman API documentation.",
     "themeToLight": "Light theme",
     "themeToDark": "Dark theme",
-    "internshipAvailability": "I am ready and open to internship opportunities."
+    "internshipAvailability": "I am ready and open to internship opportunities.",
+    "travelTitle": "Places I have been",
+    "travelIntro": "Four countries on my map: Kazakhstan, the United States, Türkiye and Georgia.",
+    "travelCount": "04 countries visited",
+    "travelKz": "Kazakhstan",
+    "travelUs": "United States",
+    "travelTr": "Türkiye",
+    "travelGe": "Georgia",
+    "travelCredit": "Map data: Natural Earth · public domain"
   }
 };
