@@ -105,3 +105,35 @@ reports of header restrictions are documented as a production verification limit
 No hosted domain, deployment, or social preview image was invented. The missing
 og:url/og:image and JavaScript-free crawlers' English-only metadata are recorded
 in README.md. See verification.md for the exact test and browser results.
+
+## Accepted and corrected independent review findings — 2026-12-06
+
+Owner decisions: implement findings 1, 2, 7; implement finding 4 as an HTML meta
+CSP instead of new Apache Header rules; reject separate language URLs from
+finding 8. Scope maps to FR-04–FR-06, AC-04, NFR-02–NFR-04 and NFR-06. Findings
+3, 5 and 6 were not authorized as additional implementation work.
+
+Captured a visible fragment section or current reading section before language
+changes; restore its offset from the measured sticky header after reflow. Cache
+section/header references at initialization. Preserve pixels at page top or when
+no main section applies; browser clamping remains normal at document boundaries.
+Added geometry-based regressions for section/height changes, stale fragments,
+page top and footer. Browser regression repeats the exact 320x400 review case.
+
+Added per-key English fallback for missing, empty, whitespace-only and non-string
+localized values across body text, metadata, labels and change announcements.
+Fallback DOM text/label/status regions carry English lang; valid translations
+retain the selected language. Negative unit tests mutate a private dictionary
+copy and confirm restoration of normal Russian rendering after fallback.
+
+Revised all three privacy strings, English fallback markup and NFR-03 to distinguish
+application behavior from mandatory InfinityFree __test and possible access logs.
+Added the exact four self-only CSP meta directives before any resource links.
+Replaced the empty data favicon with original local favicon.svg so the CSP does
+not block it; documented upload and MIT attribution. Existing .htaccess rules
+are unchanged. Meta CSP is not presented as framing protection.
+
+Verification: 21 automated tests pass. At 320x400, Kazakh-to-English switching at
+#skills retains the heading near y=161 while the sticky header ends at y=117;
+focus and fragment remain intact. Local browser console has no warnings/errors.
+See verification.md for details and remaining deployed-provider checks.

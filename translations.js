@@ -23,7 +23,7 @@ window.portfolioTranslations = {
     "stack": "Java, Python, C, SQL, JavaScript, Git",
     "footer": "Жеке портфолио · TSIS #01",
     "privacyTitle": "Құпиялық",
-    "privacy": "Бұл сайт жеке деректерді жинамайды, cookie файлдарын немесе аналитиканы қолданбайды. Тек таңдаған тіліңіз осы браузердің жергілікті жадында сақталады.",
+    "privacy": "Қолданба бақылау cookie файлдарын немесе аналитиканы пайдаланбайды және осы браузерде тек таңдаған тіліңізді сақтайды. InfinityFree хостингі браузерді тексеру үшін міндетті техникалық __test cookie файлын пайдаланады және қауіпсіздік пен өнімділікті бақылау үшін IP мекенжайлары, сұралған URL мекенжайлары және браузер мен құрылғы туралы мәліметтер бар серверге кіру журналдарын сақтауы мүмкін.",
     "top": "Басына оралу",
     "changed": "Тіл қазақ тіліне ауыстырылды."
   },
@@ -50,7 +50,7 @@ window.portfolioTranslations = {
     "stack": "Java, Python, C, SQL, JavaScript, Git",
     "footer": "Личное портфолио · TSIS #01",
     "privacyTitle": "Конфиденциальность",
-    "privacy": "Этот сайт не собирает персональные данные, не использует файлы cookie или аналитику. В локальном хранилище этого браузера сохраняется только выбранный язык.",
+    "privacy": "Приложение не использует отслеживающие файлы cookie или аналитику и сохраняет в этом браузере только выбранный язык. Хостинг InfinityFree использует обязательный технический файл cookie __test для проверки браузера и может хранить журналы доступа с IP-адресами, запрошенными URL и сведениями о браузере и устройстве для контроля безопасности и производительности.",
     "top": "Вернуться к началу",
     "changed": "Язык изменён на русский."
   },
@@ -77,7 +77,7 @@ window.portfolioTranslations = {
     "stack": "Java, Python, C, SQL, JavaScript, Git",
     "footer": "Personal portfolio · TSIS #01",
     "privacyTitle": "Privacy",
-    "privacy": "This site collects no personal data and uses no cookies or analytics. Only your language preference is saved in this browser’s local storage.",
+    "privacy": "The application uses no tracking cookies or analytics and stores only your language preference in this browser. InfinityFree hosting uses the mandatory technical __test cookie for browser verification and may keep server access logs containing IP addresses, requested URLs, and user-agent information for security and performance monitoring.",
     "top": "Back to top",
     "changed": "Language changed to English."
   }

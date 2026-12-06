@@ -6,7 +6,8 @@ This document describes the implemented static MVP inspected on 2026-12-06 at
 initial source revision `bfe02c9`, refreshed in the verification-suite change
 to document the owner-requested English fallback. The runtime consists of
 `index.html`, `styles.css`,
-`app.js`, and `translations.js`, all in the repository root. The release
+`app.js`, and `translations.js`, plus the original local `favicon.svg`,
+all in the repository root. The release
 refactor adds `.htaccess` as host-side configuration, not a browser asset. Paths in this
 report are repository-relative. The diagrams describe current behavior rather
 than a proposed backend or a future portfolio with additional content.
@@ -157,7 +158,7 @@ components or custom elements.
 | Locale dictionary | `translations.js` | Exposes `window.portfolioTranslations` with `kk`, `ru`, and `en` objects sharing the same flat content keys. Includes titles, descriptions, body text, labels, and language-change messages. No network fetch or server lookup. |
 | Controller | `app.js` | An immediately invoked function encapsulates locale initialization, validation, DOM updates, button event listeners, and optional preference persistence. Reads the dictionary through its single global property. |
 | Browser services | Native DOM, fragment navigation, `localStorage` | Render the document, manage native focus and anchors, and store the locale per origin. No application router or database. |
-| Static file host | Local HTTP server or intended InfinityFree document root | Delivers the four runtime files. There is no application backend, compilation step, authentication, or API endpoint. |
+| Static file host | Local HTTP server or intended InfinityFree document root | Delivers the runtime files and local SVG favicon. There is no application backend, compilation step, authentication, or API endpoint. |
 
 ### DOM rendering pipeline
 
@@ -173,21 +174,25 @@ components or custom elements.
    default; a missing, invalid, or unreadable value leaves English selected.
 4. `applyLanguage(initialLocale)` updates the existing DOM. The controller then
    enables the language buttons and attaches their click handlers.
-5. On a different supported language, `applyLanguage` records the scroll
-   coordinates and temporarily adds `.locale-changing`. It sets the root
+5. On a different supported language, `applyLanguage` builds English-backed
+   per-key content and records the visible section offset from the sticky header
+   (using pixel coordinates when no section applies) and temporarily adds
+   `.locale-changing`. It sets the root
    `lang`, document title, description and OpenGraph text metadata through `[data-i18n-content]`,
    the active and alternate OpenGraph locale codes, every `[data-i18n]` element's
    `textContent`, every `[data-i18n-label]` element's `aria-label`, and each
    button's `aria-pressed` state.
-6. After updating its in-memory locale, the controller reads `offsetHeight` to
-   flush layout, restores the prior pixel position with instant scrolling,
-   removes `.locale-changing`, and optionally announces the localized change
+6. After updating its in-memory locale, the controller reads section/header
+   geometry to flush layout and restores the section-relative position with
+   instant scrolling, removes `.locale-changing`, and optionally announces the localized change
    through `#language-status`.
 
 The controller retains existing nodes, so a language button keeps focus. It
 neither rewrites the URL fragment nor reloads the page. Scroll restoration
-preserves pixel coordinates, not the relative position of a specific paragraph;
-a shorter translated document can cause browser clamping near the bottom.
+preserves section position relative to the actual sticky header, including header
+wrapping. A visible fragment target is preferred; a stale offscreen fragment does
+not override the current visible section. It does not preserve the exact line
+within a translated paragraph, and document boundaries can still clamp scrolling.
 Selecting the current language skips DOM updates and the announcement, but the
 click handler still attempts to save that language preference.
 
@@ -212,9 +217,11 @@ the skip link targets the focusable `main` landmark.
 | Selected locale during rendering | Closure variable `currentLocale` | Lives until navigation away or reload; validated against own dictionary keys with `Object.hasOwn`. |
 | Preferred locale | `localStorage['portfolio.language']` | One of `kk`, `ru`, `en`; persists for this browser origin until cleared. Read during initialization, written after language clicks. Both operations catch failures. No expiry or cross-tab synchronization is implemented. |
 | Current section | Native URL fragment | Managed by the browser, independently of the stored locale. |
-| Viewport position | Temporary local coordinates | Captured and restored during a language change; not persisted. |
+| Viewport position | Temporary section reference, header-relative offset and pixel coordinates | Captured before translation; section/header geometry determines restoration after reflow. Not persisted. |
 
-There are no cookies, tracking identifiers, user profiles, or remote state writes.
+The application creates no cookies, tracking identifiers, user profiles or remote
+state writes. InfinityFree independently uses its technical __test cookie and may
+record server access logs; the privacy footer distinguishes this hosting behavior.
 Preference storage is optional: if it is blocked, switching works for the current
 page but the selection may not survive a reload. Local development and the
 published HTTPS site have separate origin-scoped storage.
@@ -232,8 +239,8 @@ page navigation. The small set of strings is delivered with the initial page.
 
 **Trade-offs:** All three languages are downloaded even when only one is used.
 The English fallback in HTML duplicates dictionary content and must remain
-synchronized. Key parity is checked by `tests/verify.test.js`, but the renderer does
-not supply a runtime fallback for a missing translation key. JavaScript is needed
+synchronized. Key parity is checked by `tests/verify.test.js`, and the renderer now
+supplies per-key English fallback for missing or empty localized strings. JavaScript is needed
 for Russian and Kazakh. Locale-specific shareable URLs, separate language search
 pages, and `hreflang` alternate pages are not implemented. Separate HTML pages
 would improve independent indexing and no-JavaScript language access, while
@@ -301,14 +308,14 @@ sequenceDiagram
     User->>DOM: Activate language button by pointer or keyboard
     DOM->>App: Click event with data-language
     alt Different supported locale
-        App->>Browser: Capture scroll coordinates
+        App->>Browser: Capture visible section offset from sticky header
         App->>DOM: Add locale-changing class
-        App->>Dict: Read selected locale
+        App->>Dict: Read selected locale with per-key English fallback
         Dict-->>App: Localized content object
         App->>DOM: Set lang, title, description, text, ARIA state
         Note over App: Update currentLocale in memory
-        App->>DOM: Flush layout using offsetHeight
-        App->>Browser: Restore coordinates with instant scrolling
+        App->>DOM: Measure translated section and header geometry
+        App->>Browser: Restore section-relative offset with instant scrolling
         App->>DOM: Remove class and announce localized status
     else Already selected locale
         Note over App,DOM: No rendering or announcement
@@ -375,7 +382,9 @@ flowchart TB
 ```
 
 The external-assets node is an absence annotation, not a remote service called
-by the site. The favicon uses an empty `data:` URL. No CDN, icon pack, external
+by the site. The favicon is original, self-hosted `favicon.svg`; its origin matches the
+self-only CSP. An early meta tag restricts default/script/style/object sources
+to self; no CSP response header or framing restriction is claimed. No CDN, icon pack, external
 font, image service, analytics script, or API integration is present. Repository
 documentation links to external sources are not runtime page dependencies.
 
@@ -406,3 +415,14 @@ redirect. Standard Header set directives are guarded by mod_headers availability
 Local Apache validation does not prove InfinityFree permits those overrides;
 production permissions, redirects, certificate and response headers need live
 verification. No SPA routing, cache-expiry policy or backend was added.
+
+
+## Accepted review decisions — 2026-12-06
+
+Implemented findings 1 (section-relative scroll), 2 (hosting-aware privacy), and
+7 (per-key English fallback). Finding 4 was corrected to four self-only meta CSP
+directives; no new Apache Header directive or unsupported meta frame-ancestors
+was introduced. Finding 8's separate-language-URL proposal was explicitly rejected
+by the owner; the single-document trade-off remains the selected architecture.
+Findings 3, 5 and 6 remain outside this fix and retain their previously documented
+hosting, content-evidence and accessibility acceptance limits.

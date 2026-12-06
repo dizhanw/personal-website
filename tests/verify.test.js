@@ -162,7 +162,7 @@ function allFiles(directory = root) {
 
 // Execute the actual controller with a deliberately minimal DOM adapter. This
 // verifies logic and event wiring; it cannot measure browser layout or focus paint.
-function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked = false, missingStorage = false } = {}) {
+function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked = false, missingStorage = false, dictionary = translations, layout = {}, hash = '', initialScroll = 240 } = {}) {
   function element(node) {
     const attributes = { ...node.attributes };
     return {
@@ -173,6 +173,14 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
       disabled: Object.hasOwn(attributes, 'disabled'),
       setAttribute(name, value) { attributes[name] = String(value); },
       addEventListener(name, callback) { this[name] = callback; },
+      getBoundingClientRect() {
+        const currentLayout = layout[rootNode.lang] || {};
+        if (node.tag === 'header') return { top: 0, bottom: currentLayout.headerHeight ?? 68 };
+        const defaults = { about: 0, education: 500, skills: 900 };
+        const section = currentLayout[attributes.id] || {};
+        const top = (section.top ?? defaults[attributes.id] ?? 0) - window.scrollY;
+        return { top, bottom: top + (section.height ?? 400) };
+      },
     };
   }
   const nodes = elements.map(element);
@@ -185,6 +193,8 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
   const metadata = find('data-i18n-content');
   const ogLocale = nodes.find((node) => node.attributes.property === 'og:locale');
   const ogAlternates = nodes.filter((node) => node.attributes.property === 'og:locale:alternate');
+  const header = nodes[elements.findIndex((node) => node.tag === 'header')];
+  const sections = nodes.filter((node) => ['about', 'education', 'skills'].includes(node.attributes.id));
   const queries = [];
   const rootNode = nodes[elements.findIndex((node) => node.tag === 'html')];
   const classes = new Set();
@@ -204,20 +214,20 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
     querySelectorAll(selector) {
       queries.push(selector);
       const values = { '[data-language]': buttons, '[data-i18n]': content, '[data-i18n-label]': labels,
-        '[data-i18n-content]': metadata, 'meta[property="og:locale:alternate"]': ogAlternates };
+        'main > section': sections, '[data-i18n-content]': metadata, 'meta[property="og:locale:alternate"]': ogAlternates };
       assert.ok(Object.hasOwn(values, selector), `Unexpected selector: ${selector}`);
       return values[selector];
     },
-    querySelector(selector) { queries.push(selector); assert.equal(selector, 'meta[property="og:locale"]'); return ogLocale; },
+    querySelector(selector) { queries.push(selector); if (selector === 'header') return header; assert.equal(selector, 'meta[property="og:locale"]'); return ogLocale; },
     getElementById(id) { assert.equal(id, 'language-status'); return status; },
   };
   const scrolls = [];
-  const window = { portfolioTranslations: translations, scrollX: 0, scrollY: 240, scrollTo(position) { scrolls.push(position); } };
+  const window = { portfolioTranslations: dictionary, location: { hash }, innerHeight: 700, scrollX: 0, scrollY: initialScroll, scrollTo(position) { scrolls.push(position); this.scrollX = position.left; this.scrollY = position.top; } };
   const context = { window, document };
   if (accessBlocked) Object.defineProperty(context, 'localStorage', { get() { throw new Error('Storage getter denied'); } });
   else if (!missingStorage) context.localStorage = storage;
   vm.runInNewContext(app, context, { timeout: 1000 });
-  return { document, rootNode, buttons, content, labels, status, store, operations, scrolls, classes, meta, metadata, ogLocale, ogAlternates, queries };
+  return { document, rootNode, buttons, content, labels, status, store, operations, scrolls, classes, meta, metadata, ogLocale, ogAlternates, queries, window, sections, header };
 }
 
 function assertLanguage(state, locale) {
@@ -421,7 +431,7 @@ test('NFR-01 / NFR-02 / NFR-05: declared responsive/motion rules, contrast and t
       .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
   }
   for (const key of ['ink', 'muted', 'accent']) assert.ok((luminance(colors.paper) + 0.05) / (luminance(colors[key]) + 0.05) >= 4.5, `${key} text contrast`);
-  const bytes = ['index.html', 'styles.css', 'app.js', 'translations.js'].reduce((sum, file) => sum + fs.statSync(path.join(root, file)).size, 0);
+  const bytes = ['index.html', 'styles.css', 'app.js', 'translations.js', 'favicon.svg'].reduce((sum, file) => sum + fs.statSync(path.join(root, file)).size, 0);
   assert.ok(bytes <= 500000, 'Uncompressed runtime already below compressed transfer budget');
 });
 
@@ -463,4 +473,85 @@ test('Release Apache configuration: HTTPS guards and standard security headers',
   assert.match(config, /Header set X-Content-Type-Options "nosniff"/);
   assert.match(config, /Header set Referrer-Policy "strict-origin-when-cross-origin"/);
   assert.ok(!/^Options\b/m.test(config), 'Avoid provider-restricted Options overrides');
+});
+
+
+test('AC-04 regression: retain navigated section offset when translation and sticky header sizes change', () => {
+  for (const nextHeaderHeight of [68, 117, 150]) {
+    const state = boot({ saved: 'kk', hash: '#skills', initialScroll: 0, layout: {
+      kk: { headerHeight: 117, skills: { top: 931 } },
+      en: { headerHeight: nextHeaderHeight, skills: { top: 819 } },
+    } });
+    state.window.scrollY = 803;
+    const skills = state.sections.find((node) => node.attributes.id === 'skills');
+    const before = skills.getBoundingClientRect().top - state.header.getBoundingClientRect().bottom;
+    const button = state.buttons.find((node) => node.dataset.language === 'en');
+    state.document.activeElement = button;
+    button.click();
+    const after = skills.getBoundingClientRect().top - state.header.getBoundingClientRect().bottom;
+    assert.equal(after, before, 'Keep section offset below actual header, not old pixel scroll');
+    assert.equal(state.window.scrollY, 819 - nextHeaderHeight - before);
+    assert.equal(state.window.location.hash, '#skills');
+    assert.equal(state.document.activeElement, button);
+  }
+});
+
+test('AC-04 regression: stale fragment uses current visible section; top and footer remain stable', () => {
+  const state = boot({ initialScroll: 0, hash: '#skills', layout: {
+    en: { education: { top: 500 }, skills: { top: 1000 } },
+    ru: { education: { top: 600 }, skills: { top: 1200 } },
+  } });
+  state.window.scrollY = 520;
+  state.buttons.find((node) => node.dataset.language === 'ru').click();
+  assert.equal(state.window.scrollY, 620, 'Offscreen hash must not override visible education section');
+  const top = boot({ initialScroll: 0 });
+  top.buttons[0].click();
+  assert.equal(top.window.scrollY, 0);
+  const footer = boot({ initialScroll: 2000 });
+  footer.buttons[0].click();
+  assert.equal(footer.window.scrollY, 2000, 'No visible section: use normal pixel restoration');
+});
+
+test('FR-04 regression: missing, undefined, empty and whitespace locale values fall back per key to English', () => {
+  for (const bad of [undefined, '', '   ', null, 17]) {
+    const dictionary = JSON.parse(JSON.stringify(translations));
+    for (const key of ['heading', 'description', 'navigation', 'changed', 'title']) dictionary.kk[key] = bad;
+    delete dictionary.kk.intro;
+    const state = boot({ dictionary });
+    assert.doesNotThrow(() => state.buttons[0].click());
+    assert.equal(state.rootNode.lang, 'kk');
+    assert.equal(state.document.title, translations.en.title);
+    assert.equal(state.meta.content, translations.en.description);
+    assert.equal(state.status.textContent, translations.en.changed);
+    assert.equal(state.status.lang, 'en');
+    for (const key of ['heading', 'intro']) {
+      const node = state.content.find((element) => element.dataset.i18n === key);
+      assert.equal(node.textContent, translations.en[key]);
+      assert.equal(node.lang, 'en');
+    }
+    const navigation = state.labels.find((node) => node.dataset.i18nLabel === 'navigation');
+    assert.equal(navigation.attributes['aria-label'], translations.en.navigation);
+    assert.equal(navigation.lang, 'en');
+    assert.equal(state.content.find((node) => node.dataset.i18n === 'educationTitle').textContent, translations.kk.educationTitle);
+    const queryCount = state.queries.length;
+    state.buttons[1].click();
+    assertLanguage(state, 'ru');
+    assert.equal(state.content.find((node) => node.dataset.i18n === 'heading').lang, 'ru');
+    assert.equal(state.queries.length, queryCount);
+  }
+});
+
+test('Review security/privacy: early self-only meta CSP and hosting disclosure in all locales', () => {
+  const policy = tagged('meta').find((node) => node.attributes['http-equiv']?.toLowerCase() === 'content-security-policy');
+  assert.ok(policy);
+  const directives = Object.fromEntries(policy.attributes.content.split(';').map((value) => value.trim().split(/\s+/)).filter(([key]) => key).map(([key, ...values]) => [key, values]));
+  for (const key of ['default-src', 'script-src', 'style-src', 'object-src']) assert.deepEqual(directives[key], ["'self'"]);
+  assert.ok(html.indexOf('Content-Security-Policy') < html.indexOf('<link'), 'CSP precedes resource loading');
+  assert.ok(!Object.hasOwn(directives, 'frame-ancestors'), 'Unsupported meta framing directive must not imply protection');
+  assert.equal(tagged('link').find((node) => node.attributes.rel === 'icon').attributes.href, 'favicon.svg');
+  for (const locale of locales) {
+    assert.match(translations[locale].privacy, /InfinityFree/);
+    assert.match(translations[locale].privacy, /__test/);
+    assert.match(translations[locale].privacy, /IP/);
+  }
 });

@@ -11,14 +11,41 @@
   const metadataNodes = document.querySelectorAll('[data-i18n-content]');
   const ogLocale = document.querySelector('meta[property="og:locale"]');
   const ogAlternates = document.querySelectorAll('meta[property="og:locale:alternate"]');
+  const header = document.querySelector('header');
+  const sections = Array.from(document.querySelectorAll('main > section'));
   const ogLocales = { kk: 'kk_KZ', ru: 'ru_RU', en: 'en_US' };
   const isSupported = (locale) => Object.hasOwn(translations, locale);
   let currentLocale;
 
+  function captureReadingPosition() {
+    const position = { left: window.scrollX, top: window.scrollY };
+    if (position.top === 0) return position;
+    const headerBottom = header.getBoundingClientRect().bottom;
+    const fragment = window.location.hash.slice(1);
+    // Prefer the navigated section while it is visible; otherwise preserve the
+    // section currently crossing the reading line below the sticky header.
+    const section = sections.find((element) => {
+      const rect = element.getBoundingClientRect();
+      return element.id === fragment && rect.bottom > headerBottom && rect.top < window.innerHeight;
+    }) || sections.find((element) => element.getBoundingClientRect().bottom > headerBottom);
+    if (section) {
+      position.section = section;
+      position.offset = section.getBoundingClientRect().top - headerBottom;
+    }
+    return position;
+  }
+
   function applyLanguage(locale, announce = false) {
     if (!isSupported(locale) || locale === currentLocale) return;
-    const content = translations[locale];
-    const position = { left: window.scrollX, top: window.scrollY };
+    const content = {};
+    const contentLanguages = {};
+    for (const key of Object.keys(translations.en)) {
+      const value = translations[locale][key];
+      const hasTranslation = typeof value === 'string' && value.trim().length > 0;
+      content[key] = hasTranslation ? value : translations.en[key];
+      contentLanguages[key] = hasTranslation ? locale : 'en';
+    }
+    const position = captureReadingPosition();
     // Avoid smooth scrolling and scroll anchoring while translated text reflows.
     root.classList.add('locale-changing');
     root.lang = locale;
@@ -33,19 +60,28 @@
     });
     textNodes.forEach((element) => {
       element.textContent = content[element.dataset.i18n];
+      element.lang = contentLanguages[element.dataset.i18n];
     });
     labelNodes.forEach((element) => {
       element.setAttribute('aria-label', content[element.dataset.i18nLabel]);
+      element.lang = contentLanguages[element.dataset.i18nLabel];
     });
     buttons.forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.language === locale));
     });
     currentLocale = locale;
-    // Flush layout before restoring the viewport; existing nodes retain focus.
-    void root.offsetHeight;
-    window.scrollTo({ ...position, behavior: 'instant' });
+    // Geometry reads flush layout. Retain the section's offset from the current
+    // header, including when a translated brand makes the header wrap.
+    const top = position.section
+      ? window.scrollY + position.section.getBoundingClientRect().top
+        - header.getBoundingClientRect().bottom - position.offset
+      : position.top;
+    window.scrollTo({ left: position.left, top, behavior: 'instant' });
     root.classList.remove('locale-changing');
-    if (announce) status.textContent = content.changed;
+    if (announce) {
+      status.lang = contentLanguages.changed;
+      status.textContent = content.changed;
+    }
   }
 
   let initialLocale = 'en';

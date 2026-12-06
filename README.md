@@ -32,13 +32,15 @@ subdomain with HTTPS.
 
 ## Folder structure
 
-The four browser runtime files and Apache `.htaccess` configuration live at the root.
+The browser runtime files, original SVG favicon, and Apache `.htaccess`
+configuration live at the root.
 `work/` and `outputs/` are ignored workspace directories, not deployment content.
 
 ```text
 .
 ├── AGENTS.md
 ├── README.md
+├── favicon.svg             # Original local icon, compatible with self-only CSP
 ├── index.html              # Semantic layout and complete English fallback
 ├── .htaccess               # HTTPS redirect and response security headers
 ├── styles.css              # Responsive layout and reduced-motion support
@@ -93,9 +95,32 @@ to Kazakh or Russian; locale codes are `en_US`, `kk_KZ`, and `ru_RU`.
 No live subdomain or preview image has been supplied, so `og:url` and `og:image`
 are intentionally omitted. Add the real public HTTPS URL and a licensed preview
 image before claiming a complete OpenGraph social preview. Crawlers that do not
-execute JavaScript see English metadata. Distinct crawlable previews for each
-language would require separately served locale URLs, outside this refactor.
+execute JavaScript see English metadata. The owner explicitly retained the single-document architecture; separate HTML
+URLs per language were rejected because of their maintenance cost.
 No translation request or remote asset is fetched when switching.
+
+## Review fixes and privacy boundaries
+
+Language changes retain the visible section's offset relative to the measured
+sticky header, preferring the current fragment when its section is still visible.
+At the top of the page or outside the main sections, normal pixel restoration
+applies. Browsers may clamp scrolling at document boundaries. Missing, non-string,
+empty, or whitespace-only localized values fall back per key to English; fallback
+text and accessible-label containers are marked with `lang="en"`.
+
+The application adds no tracking cookies or analytics and persists only the
+language preference. InfinityFree independently uses the mandatory technical
+`__test` browser-verification cookie and may keep access logs containing IP
+addresses, requested URLs and user-agent information for security/performance.
+The footer describes this distinction in all three languages; NFR-03 reflects it.
+Deployment still requires reviewing the actual provider cookies and requests.
+
+An early HTML CSP meta tag sets `default-src`, `script-src`, `style-src`, and
+`object-src` to `'self'`, exactly as approved. The local favicon replaces the
+previous `data:` icon because it would violate that policy. No CSP Header rule
+was added to Apache. Meta CSP cannot enforce `frame-ancestors`; framing protection
+is not claimed. Existing nosniff/referrer Header rules are unchanged. Validate
+provider challenge behavior after upload before claiming deployed compatibility.
 
 ## Traceability
 
@@ -118,7 +143,7 @@ is part of this local implementation task. The Python preview server ignores
    domain-specific `htdocs`. Confirm the selected domain's directory before upload.
 3. Complete and locally verify the implementation. Record the intended release
    commit. Use the online File Manager or FTP to upload only `index.html`,
-   `styles.css`, `app.js`, `translations.js`, and `.htaccess`, preserving filename case.
+   `styles.css`, `app.js`, `translations.js`, `favicon.svg`, and `.htaccess`, preserving filename case.
    Ensure the upload tool shows dotfiles so `.htaccess` is included. The index
    belongs directly inside the assigned document root. Remove the host's default
    welcome index if it conflicts with the intended entry page.
@@ -153,7 +178,8 @@ Provider references, checked for this baseline on 2026-12-06:
 
 ## Attribution and licensing
 
-No external icons, fonts, images, or source code are included in this MVP.
+The code-bracket favicon (`favicon.svg`) is original project artwork under the
+MIT license below. No third-party icons, fonts, images, or source code are included.
 Use system fonts by default. Before introducing third-party assets, add an entry
 here with the asset name, author, source URL, license and license URL, required
 notice, and modifications. Preserve required notices in the deployed artifact.

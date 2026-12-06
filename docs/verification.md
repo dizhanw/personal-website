@@ -169,3 +169,58 @@ metadata; language-specific crawlable pages are not implemented. Live HTTPS,
 Lighthouse medians, full screen-reader/zoom/reduced-motion checks and owner review
 remain pending as previously recorded. This is release preparation, not proof of
 a deployed release.
+
+
+## Accepted review fixes — 2026-12-06
+
+### Section-relative scrolling (finding 1)
+
+Added automated geometry regressions for translated section movement, header
+heights of 68/117/150px, stale offscreen fragments, top-of-page and footer pixel
+fallback. Tests execute the real controller using the existing Node DOM adapter.
+The adapter now models document coordinates and scroll position; these geometry
+fixtures complement, rather than substitute for, browser verification.
+
+Reproduced the original review flow in the local in-app browser at 320x400:
+select Kazakh, follow Technologies, then directly click English in the visible
+sticky header. Before: scrollY=803, heading top=161.164px, header bottom=117px.
+After: scrollY=691, heading top=161.266px, header bottom=117px. The approximately
+0.1px difference comes from browser rounding. Heading remains visible; #skills
+and focused English button remain intact; there is no horizontal overflow.
+Viewport override was reset, tab closed and preview server stopped afterward.
+
+### Hosting-aware privacy (finding 2)
+
+All kk/ru/en strings and default English HTML now disclose mandatory technical
+__test and possible IP/URL/user-agent access logs separately from the application's
+lack of tracking cookies/analytics and locale-only preference. NFR-03 was revised.
+Tests check dictionary completeness, default markup parity, and hosting disclosure
+in each locale. Actual hosting cookie/log behavior still needs deployment review.
+
+### Per-key fallback (finding 7)
+
+Negative tests replace localized values with undefined, empty/whitespace strings,
+null and numbers and delete another key entirely. Body text, metadata, accessible
+labels and status announcements fall back to English without throwing. Text,
+label and status regions carry English lang; switching to complete Russian copy
+restores localized content and lang. Existing strict translation-completeness tests
+remain in place so runtime fallback does not conceal incomplete committed copy.
+
+### Corrected CSP (finding 4)
+
+Meta CSP precedes resource links and contains exactly default-src, script-src,
+style-src and object-src with self-only values. Self-hosted original favicon.svg
+replaces the data icon; asset resolution and budget tests include the SVG.
+The local browser produced zero CSP warnings/errors and both scripts executed.
+No new Header directives were added; .htaccess is unchanged. Meta CSP does not
+provide frame-ancestors protection, and local success does not verify compatibility
+with InfinityFree's browser challenge. That remains a deployment check.
+
+### Final automated result and scope
+
+`node --test tests/verify.test.js`: **21 pass, 0 fail** on Node.js v24.22.3.
+Syntax and Git whitespace checks pass. Finding 8's separate-language URLs were
+rejected; no duplicate locale pages were created. Findings 3, 5 and 6 retain their
+previously recorded hosting/content/manual-accessibility limits. Earlier pixel
+scroll and cookie-free descriptions in historical audit sections describe prior
+revisions and are superseded by this entry.

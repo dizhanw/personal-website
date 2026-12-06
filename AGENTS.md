@@ -12,7 +12,9 @@ branding, or assets.
 
 Use static HTML5, modern CSS, and vanilla JavaScript on InfinityFree's free
 hosting, a free subdomain, and HTTPS. No paid services, backend framework,
-database, fake authentication, login simulation, tracking, or data collection.
+database, fake authentication, login simulation, application-level tracking, or personal-data collection by the application.
+InfinityFree may apply its mandatory technical browser-verification cookie and
+server access logging; disclose this hosting behavior separately.
 Exclude IIN, home addresses, phone numbers, grades, official documents, secrets,
 and other private identifiers. Never invent achievements, dates, affiliations,
 or proficiency. Until the owner supplies facts, keep explicit draft placeholders
@@ -77,7 +79,7 @@ Do not treat bracketed examples as personal facts.
 | --- | --- | --- |
 | NFR-01 | Responsiveness | At 320, 375, 768, 1024, and 1440 CSS px, all three locales have no horizontal page overflow, clipping, or overlapping controls. At 200% zoom, content remains readable and usable. Verify in browser responsive mode. |
 | NFR-02 | Accessibility | Meet WCAG 2.2 AA for implemented content. Verify the contrast thresholds above, full keyboard navigation without traps, visible focus, meaningful heading/landmark order, image alternatives, correct language announcements, and reduced motion. Use an automated audit plus manual keyboard and screen-reader checks; automated results alone do not prove conformance. |
-| NFR-03 | Privacy | Zero excluded personal data, analytics, trackers, collection forms, or unnecessary storage in committed or deployed content. Review content, browser storage, and network requests; locale is the sole permitted stored preference. |
+| NFR-03 | Privacy | Zero excluded personal data, application analytics, tracking cookies, collection forms, or unnecessary application storage. Locale is the sole application preference. Disclose InfinityFree’s mandatory technical __test cookie and possible server access logs (IP addresses, requested URLs, user-agent data). Review deployed cookies, storage, and network requests separately from application behavior. |
 | NFR-04 | Security | HTTPS loads without certificate or mixed-content errors; no secrets, executable translation markup, or unsafe new-tab links. Verify source and browser console/network on the deployed site; verify that `.git` and private materials were not uploaded. |
 | NFR-05 | Performance | Total initial first-party transfer, including initially loaded images, is at most 500 KB compressed. Median of three Lighthouse mobile performance runs is at least 90 on the deployed home page in each locale. Record audit version/settings and results; hosting variability is a reported limitation, not a presumed pass. |
 | NFR-06 | Maintainability | No build/backend dependency; identical translation key sets across all three locales; content separate from rendering; requirement-linked changes and verification evidence in Git. Verify key parity, static local serving, and traceable commits before release. |
