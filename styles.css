@@ -339,3 +339,50 @@ main > section[hidden] { display: none !important; }
 .travel-countries li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; min-width: 0; margin: 0; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); font-size: .875rem; }
 .country-code { margin-left: auto; color: var(--success); font: .75rem var(--mono); }
 @media (min-width: 42rem) { .travel-countries { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.game-settings { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.game-settings label { font-weight: 600; }
+.game-settings select { min-width: 44px; min-height: 44px; max-width: 100%; padding: .6rem .75rem; border: 1px solid var(--control-border); border-radius: .4rem; background: var(--paper); color: var(--ink); font: .875rem/1.5 var(--mono); }
+.minesweeper > .game-difficulty { margin: 1rem 0; }
+.game-record { color: var(--accent); font: 1rem/1.5 var(--mono); }
+.game-storage { padding: .75rem 0; }
+.mine-board[data-level="beginner"] .mine-row { grid-template-columns: repeat(9, 44px); }
+.mine-board[data-level="expert"] .mine-row { grid-template-columns: repeat(30, 44px); }
+.robot-widget { position: fixed; right: 1rem; bottom: 1rem; z-index: 15; width: 72px; border: 0; background: transparent; color: var(--ink); }
+.robot-widget[hidden] { display: none; }
+.robot-widget[data-positioned="true"] { right: auto; bottom: auto; }
+.robot-widget[data-minimized="true"] { width: 46px; }
+.robot-handle { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0; border: 0; border-radius: 14px 14px 0 0; color: var(--ink); background: transparent; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.robot-widget[data-dragging="true"] .robot-handle { cursor: grabbing; }
+.robot-art { display: block; width: 68px; height: 126px; pointer-events: none; filter: drop-shadow(0 3px 3px rgb(0 0 0 / .2)); }
+.robot-drag-label { font: .625rem/1.5 var(--mono); color: var(--muted); pointer-events: none; }
+.robot-expanded { position: relative; padding-bottom: 36px; }
+.robot-controls { position: absolute; bottom: -8px; left: -8px; display: flex; width: 88px; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+.robot-widget:hover .robot-controls, .robot-widget:focus-within .robot-controls { opacity: 1; pointer-events: auto; }
+.robot-controls button, .robot-launcher { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; color: var(--ink); background: transparent; cursor: pointer; font-size: 1rem; }
+.robot-controls button:hover, .robot-launcher:hover { color: var(--accent); background: var(--hover-surface); }
+.robot-controls button:disabled { color: var(--muted); cursor: default; }
+.robot-launcher[hidden], .robot-expanded[hidden] { display: none; }
+.robot-shadow { fill: var(--control-border); opacity: .35; }
+.robot-float { animation: robot-hover 3s ease-in-out infinite; }
+.robot-helmet { fill: url(#robot-chrome); stroke: #526277; stroke-width: 1.5; }
+.robot-highlight { fill: none; stroke: #f1f5f9; stroke-width: 1.2; stroke-linecap: round; }
+.robot-ear { fill: #a8b7c8; stroke: #43506a; stroke-width: 1; }
+.robot-visor { fill: url(#robot-visor-glow); stroke: #25334a; stroke-width: 1; }
+.robot-leds { fill: none; stroke: #67e8f9; stroke-width: 1; stroke-linecap: round; animation: robot-visor 2s ease-in-out infinite alternate; }
+.robot-visor-edge { fill: none; stroke: #64748b; stroke-width: .8; }
+.robot-chin { fill: none; stroke: #475569; stroke-width: 1; }
+.robot-torso { fill: #172033; stroke: #526277; stroke-width: 1.2; }
+.robot-lapel { fill: none; stroke: #b7c6d9; stroke-width: .9; }
+.robot-chest { fill: none; stroke: #38bdf8; stroke-width: 1; stroke-linecap: round; }
+.robot-arm, .robot-leg { fill: none; stroke: #344159; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.robot-glove { fill: #d5e0ec; stroke: #526277; stroke-width: .8; }
+.robot-boots { fill: none; stroke: #75869e; stroke-width: 4; stroke-linecap: round; }
+.robot-widget[data-greeting="true"] .robot-head { transform-box: fill-box; transform-origin: center bottom; animation: robot-nod .3s ease-in-out 4 alternate; }
+.robot-widget[data-paused="true"] .robot-art *, .robot-widget[data-dragging="true"] .robot-art * { animation-play-state: paused; }
+@keyframes robot-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes robot-visor { from { opacity: .55; } to { opacity: 1; } }
+@keyframes robot-nod { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .robot-art * { animation: none !important; } }
+
+@media (hover: none) { .robot-controls { opacity: 1; pointer-events: auto; } }

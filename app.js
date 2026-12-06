@@ -40,6 +40,7 @@
   let currentLocale;
   let minesweeperUI;
   let movieTour;
+  let robotUI;
 
   function renderThemeLabel() {
     if (!themeLabel) return;
@@ -186,6 +187,7 @@
     renderThemeLabel();
     if (minesweeperUI) minesweeperUI.refreshLanguage();
     if (movieTour) movieTour.refreshLanguage();
+    if (robotUI) robotUI.refreshLanguage();
     // Geometry reads flush layout. Retain the section's offset from the current
     // header, including when a translated brand makes the header wrap.
     const top = position.section
@@ -213,6 +215,7 @@
     currentView = nextView;
     root.dataset.activeView = nextView;
     if (movieTour) movieTour.setActive(nextView === 'movie-catalog');
+    if (minesweeperUI) minesweeperUI.setActive(nextView === 'minesweeper');
     window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
     if (focus) views.get(nextView).focus({ preventScroll: true });
   }
@@ -293,6 +296,16 @@
   if (gameHost && window.PortfolioMinesweeper) {
     minesweeperUI = window.PortfolioMinesweeper.mount(gameHost, {
       locale: () => currentLocale,
+      text: (key) => {
+        const value = translations[currentLocale][key];
+        return typeof value === 'string' && value.trim() ? value : translations.en[key];
+      },
+    });
+    minesweeperUI.setActive(currentView === 'minesweeper');
+  }
+  const robotHost = document.querySelector('[data-robot]');
+  if (robotHost && window.PortfolioRobot) {
+    robotUI = window.PortfolioRobot.mount(robotHost, {
       text: (key) => {
         const value = translations[currentLocale][key];
         return typeof value === 'string' && value.trim() ? value : translations.en[key];

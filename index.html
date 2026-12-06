@@ -19,6 +19,7 @@
     <script src="translations.js" defer>
     </script>
     <script src="minesweeper.js" defer></script>
+    <script src="robot.js" defer></script>
     <script src="app.js" defer>
     </script>
   </head>
@@ -787,17 +788,22 @@
           </div>
         </section>
         <section id="minesweeper" class="content-section" aria-labelledby="game-heading" tabindex="-1">
-          <div class="section-heading"><div class="section-title"><span class="section-prefix" aria-hidden="true">06 //</span><h2 id="game-heading" data-i18n="gameTitle">My favourite game — Minesweeper</h2></div><p class="game-difficulty" data-i18n="gameDifficulty">Intermediate · 16 × 16 · 40 mines</p></div>
+          <div class="section-heading"><div class="section-title"><span class="section-prefix" aria-hidden="true">06 //</span><h2 id="game-heading" data-i18n="gameTitle">My favourite game — Minesweeper</h2></div></div>
           <div class="minesweeper" data-minesweeper>
+            <div class="game-settings"><label for="game-level" data-i18n="gameLevel">Difficulty</label><select id="game-level" data-game-level aria-describedby="game-level-help" disabled><option value="beginner" data-i18n="gameBeginner">Beginner · 9 × 9 · 10 mines</option><option value="intermediate" data-i18n="gameIntermediate" selected>Intermediate · 16 × 16 · 40 mines</option><option value="expert" data-i18n="gameExpert">Expert · 16 × 30 · 99 mines</option></select></div>
+            <p id="game-level-help" class="game-help" data-i18n="gameLevelHelp">Changing difficulty starts a new game. Best times are recorded separately for each level on this device.</p>
+            <p class="game-difficulty" data-game-difficulty data-i18n="gameIntermediate">Intermediate · 16 × 16 · 40 mines</p>
             <div class="game-toolbar">
               <div class="game-metric"><span id="game-mines-label" data-i18n="gameMinesLeft">Flags remaining</span><span class="game-counter" data-game-mines aria-labelledby="game-mines-label">40</span></div>
               <div class="game-metric"><span id="game-time-label" data-i18n="gameTime">Time, seconds</span><span class="game-counter" data-game-time role="timer" aria-live="off" aria-labelledby="game-time-label">000</span></div>
+              <div class="game-metric"><span data-i18n="gameBest">Personal best</span><span class="game-record" data-game-record data-i18n="gameNoRecord">No wins yet</span></div>
               <div class="game-controls"><button class="button primary" type="button" data-game-new data-i18n="gameNew" disabled>New game</button><button class="button" type="button" data-game-flag-mode aria-pressed="false" aria-label="Flag placement mode" data-i18n-label="gameModeLabel" aria-describedby="game-instructions" aria-keyshortcuts="M" data-i18n="gameOpenMode" disabled>Mode: reveal</button></div>
             </div>
             <p id="game-instructions" class="game-help" data-i18n="gameInstructions">Click the mode button or press M on your keyboard to switch actions. In reveal mode, clicking opens a cell; in flag mode, clicking places or removes a flag. Right-click or Shift + click also toggles a flag. The hovered cell is highlighted blue; the selected cell has a yellow outline. On a phone, scroll inside the board. Your first move and its neighbours are safe. Each new game has a different layout.</p>
             <p id="game-message" class="game-message" data-game-message role="status" aria-live="polite" aria-atomic="true"></p>
             <p data-game-fallback data-i18n="gameUnavailable">Enable JavaScript to play Minesweeper.</p>
-            <div class="mine-viewport" role="region" aria-label="Minesweeper board, 16 rows and 16 columns" data-i18n-label="gameBoardLabel" tabindex="0"><div class="mine-board" data-game-board role="grid" aria-label="Minesweeper board, 16 rows and 16 columns" aria-rowcount="16" aria-colcount="16" aria-describedby="game-instructions game-keyboard"></div></div>
+            <div class="mine-viewport" data-game-viewport role="region" aria-label="Minesweeper board, 16 rows and 16 columns" tabindex="0"><div class="mine-board" data-game-board role="grid" aria-label="Minesweeper board, 16 rows and 16 columns" aria-rowcount="16" aria-colcount="16" aria-describedby="game-instructions game-keyboard"></div></div>
+            <p class="game-help game-storage" data-game-storage></p>
             <p id="game-keyboard" class="game-help" data-i18n="gameKeyboard">Keyboard: arrows to move, Enter to open, Space or F to flag; Home/End move within a row. Click an open number to open its neighbours when the surrounding flag count matches.</p>
           </div>
           <div class="section-actions"><a href="#about" class="button" data-i18n="ctaBackTop">Back to profile</a><a href="#contact" class="button" data-i18n="ctaContact">Get in touch</a></div>
@@ -833,10 +839,42 @@
       <footer class="site-footer">
         <p data-i18n="footer" class="footer-label">Dizhan Mashirov · Personal portfolio</p>
         <h2 data-i18n="privacyTitle">Privacy</h2>
-        <p data-i18n="privacy">The application uses no tracking cookies or analytics and stores only your language and theme preferences in this browser. InfinityFree hosting uses the mandatory technical __test cookie for browser verification and may keep server access logs containing IP addresses, requested URLs, and user-agent information for security and performance monitoring.</p>
+        <p data-i18n="privacy">The application uses no tracking cookies or analytics and stores your language, theme, Minesweeper progress and best times, and robot preferences in this browser. InfinityFree hosting uses the mandatory technical __test cookie for browser verification and may keep server access logs containing IP addresses, requested URLs, and user-agent information for security and performance monitoring.</p>
         <a href="#top" data-i18n="top">Back to profile</a>
       </footer>
     </div>
+    <aside class="robot-widget" data-robot hidden aria-label="Desktop robot" data-i18n-label="robotLabel">
+      <div class="robot-expanded">
+        <button class="robot-handle" type="button" data-robot-handle aria-label="Move the robot: drag with mouse or touch, or focus and use arrow keys. Home resets its position. Click for a nod." data-i18n-label="robotMove" disabled>
+          <svg class="robot-art" viewBox="0 0 80 140" aria-hidden="true" focusable="false">
+            <defs><linearGradient id="robot-chrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b7b8d"/><stop offset=".23" stop-color="#edf5ff"/><stop offset=".42" stop-color="#a8b7c8"/><stop offset=".68" stop-color="#f5faff"/><stop offset="1" stop-color="#64748b"/></linearGradient><linearGradient id="robot-visor-glow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#020617"/><stop offset=".55" stop-color="#172c43"/><stop offset="1" stop-color="#020617"/></linearGradient></defs>
+            <ellipse class="robot-shadow" cx="40" cy="135" rx="17" ry="2.5"/>
+            <g class="robot-float">
+              <path class="robot-leg" d="M33 92L31 111L28 130M47 92L49 111L52 130"/>
+              <path class="robot-boots" d="M27 127L24 132L33 132M51 127L49 132L58 132"/>
+              <path class="robot-arm robot-left-arm" d="M28 59L18 76L22 91"/>
+              <path class="robot-glove" d="M20 88L24 88L26 95Q20 98 19 93Z"/>
+              <g class="robot-right-arm"><path class="robot-arm" d="M52 59L62 76L58 91"/><path class="robot-glove" d="M56 88L60 88L61 93Q60 98 54 95Z"/></g>
+              <path class="robot-torso" d="M29 51L35 47H45L51 51L54 67L49 94H31L26 67Z"/>
+              <path class="robot-lapel" d="M31 53L40 65L49 53M40 65V88M31 89H49"/>
+              <path class="robot-chest" d="M35 72H45M36 77H44"/>
+              <g class="robot-head">
+                <path class="robot-helmet" d="M23 19L27 10Q40 4 53 10L57 19V41L50 50H30L23 41Z"/>
+                <path class="robot-highlight" d="M28 17L31 12L39 10M53 21V38L49 44M40 9V17"/>
+                <path class="robot-ear" d="M21 23H25V38H21ZM55 23H59V38H55Z"/>
+                <path class="robot-visor" d="M25 21Q40 17 55 21V36Q40 41 25 36Z"/>
+                <path class="robot-visor-edge" d="M27 23Q40 20 53 23M26 38Q40 43 54 38"/>
+                <path class="robot-leds" d="M29 31H51"/>
+                <path class="robot-chin" d="M33 45H47"/>
+              </g>
+            </g>
+          </svg>
+          <span class="robot-drag-label visually-hidden" data-i18n="robotDrag">Move me</span>
+        </button>
+        <div class="robot-controls"><button type="button" data-robot-pause aria-label="Pause robot animation" data-i18n-label="robotPause" aria-pressed="false" disabled>Ⅱ</button><button type="button" data-robot-minimize aria-label="Minimize robot" data-i18n-label="robotMinimize" disabled>−</button></div>
+      </div>
+      <button class="robot-launcher" type="button" data-robot-show aria-label="Show robot" data-i18n-label="robotShow" hidden disabled>✦</button>
+    </aside>
     <p id="language-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
     </p>
   </body>

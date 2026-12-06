@@ -245,7 +245,7 @@ function boot({ saved, savedTheme, readBlocked = false, writeBlocked = false, ac
       assert.ok(Object.hasOwn(values, selector), `Unexpected selector: ${selector}`);
       return values[selector];
     },
-    querySelector(selector) { queries.push(selector); if (selector === '[data-theme-toggle]') return find('data-theme-toggle')[0]; if (selector === '[data-theme-label]') return find('data-theme-label')[0]; if (selector === '[data-movie-tour]') return movie ? find('data-movie-tour')[0] : null; if (selector === '[data-minesweeper]') return null; if (selector === '[data-sports-toggle]') return sportsToggle; if (selector === 'header') return header; assert.equal(selector, 'meta[property="og:locale"]'); return ogLocale; },
+    querySelector(selector) { queries.push(selector); if (selector === '[data-robot]') return null; if (selector === '[data-theme-toggle]') return find('data-theme-toggle')[0]; if (selector === '[data-theme-label]') return find('data-theme-label')[0]; if (selector === '[data-movie-tour]') return movie ? find('data-movie-tour')[0] : null; if (selector === '[data-minesweeper]') return null; if (selector === '[data-sports-toggle]') return sportsToggle; if (selector === 'header') return header; assert.equal(selector, 'meta[property="og:locale"]'); return ogLocale; },
     getElementById(id) { assert.equal(id, 'language-status'); return status; },
   };
   const scrolls = [];
@@ -397,7 +397,7 @@ test('NFR-03 / NFR-04: safe rendering, no tracking, and only language/theme pref
     assert.ok(Object.keys(node.attributes).every((key) => !/^on/i.test(key)), 'No inline event handlers');
   }
   const scripts = tagged('script');
-  assert.deepEqual(scripts.map((node) => node.attributes.src), ['translations.js', 'minesweeper.js', 'app.js']);
+  assert.deepEqual(scripts.map((node) => node.attributes.src), ['translations.js', 'minesweeper.js', 'robot.js', 'app.js']);
   assert.ok(scripts.every((node) => Object.hasOwn(node.attributes, 'defer')));
   assert.deepEqual(blankLinkIssues(html), []);
   const state = boot();
@@ -490,7 +490,7 @@ test('NFR-01 / NFR-02 / NFR-05: declared responsive/motion rules, contrast and t
     assert.ok(ratio(colors[background], colors['control-border']) >= 3, `Control outline on ${background}`);
   }
   assert.ok(ratio(colors.accent, colors.paper) >= 4.5, 'Primary button text contrast');
-  const bytes = ['index.html', 'styles.css', 'app.js', 'translations.js', 'minesweeper.js', 'favicon.svg', 'assets/images/dizhan-portrait.webp', 'assets/images/movie-catalog/slide-1.webp'].reduce((sum, file) => sum + fs.statSync(path.join(root, file)).size, 0);
+  const bytes = ['index.html', 'styles.css', 'app.js', 'translations.js', 'minesweeper.js', 'robot.js', 'favicon.svg', 'assets/images/dizhan-portrait.webp', 'assets/images/movie-catalog/slide-1.webp'].reduce((sum, file) => sum + fs.statSync(path.join(root, file)).size, 0);
   assert.ok(bytes <= 500000, 'Uncompressed runtime already below compressed transfer budget');
 });
 
@@ -865,6 +865,7 @@ test('Minesweeper controls: pointer flags, explicit modes, keyboard selection an
     return {
       dataset: {}, attributes: {}, children: [], listeners: {}, textContent: '',
       append(child) { child.parent = this; this.children.push(child); },
+      replaceChildren() { this.children = []; },
       setAttribute(key, value) { this.attributes[key] = String(value); },
       addEventListener(key, callback) { this.listeners[key] = callback; },
       focus() { focused = this; },
@@ -872,11 +873,11 @@ test('Minesweeper controls: pointer flags, explicit modes, keyboard selection an
       contains(child) { while (child) { if (child === this) return true; child = child.parent; } return false; },
     };
   }
-  const controls = Object.fromEntries(['board','message','mines','time','new','flag-mode','fallback'].map((key) => [key, node()]));
+  const controls = Object.fromEntries(['board','viewport','message','mines','time','new','flag-mode','level','difficulty','record','storage','fallback'].map((key) => [key, node()]));
   const section = { hidden: false };
   const host = { addEventListener(type, callback) { assert.equal(type, 'keydown'); modeShortcut = callback; }, closest() { return section; }, querySelector(selector) { return controls[selector.slice(11, -1)]; } };
   let modeShortcut;
-  const context = { window: {}, Intl, Date, setInterval: () => 1, clearInterval() {}, document: { createElement() { const item = node(); created.push(item); return item; } } };
+  const context = { window: { addEventListener() {} }, Intl, Date, setInterval: () => 1, clearInterval() {}, document: { addEventListener() {}, createElement() { const item = node(); created.push(item); return item; } } };
   vm.runInNewContext(read('minesweeper.js'), context);
   context.window.PortfolioMinesweeper.mount(host, { text: (key) => translations.en[key], locale: () => 'en' });
   const cells = created.filter((item) => item.dataset.cell !== undefined);
@@ -1078,7 +1079,7 @@ test('Owner-confirmed availability: internship status and language/theme privacy
     assert.ok(translations[locale].internshipAvailability);
     assert.ok(translations[locale].profileStatus);
   }
-  assert.match(translations.en.privacy, /language and theme/);
+  assert.match(translations.en.privacy, /language, theme/);
   assert.match(translations.ru.privacy, /язык и тему/);
   assert.match(translations.kk.privacy, /тіліңіз бен тақырыбыңызды/);
 });
@@ -1109,4 +1110,213 @@ test('Travel map: owner-confirmed countries, accessible text and placement at th
   assert.equal(credit.attributes.href, 'https://www.naturalearthdata.com/about/terms-of-use/');
   assert.match(css, /\.world-map\s*\{[^}]*width:\s*100%/);
   assert.match(css, /\.map-country\.is-visited\s*\{[^}]*fill:\s*var\(--success\)/);
+});
+
+const { LEVELS, readSavedState } = require('../minesweeper.js');
+
+function bootSavedGame({ data = new Map(), readBlocked = false, writeBlocked = false, saved } = {}) {
+  if (saved !== undefined) data.set('portfolio.minesweeper', typeof saved === 'string' ? saved : JSON.stringify(saved));
+  let clock = 100000, timerId = 0, focused;
+  const timers = new Map(), pageEvents = {}, documentEvents = {};
+  const storage = { getItem(key) { if (readBlocked) throw new Error('Read denied'); return data.get(key) ?? null; },
+    setItem(key,value) { if (writeBlocked) throw new Error('Write denied'); data.set(key,value); } };
+  function node() {
+    return { dataset:{}, attributes:{}, children:[], listeners:{}, textContent:'',
+      append(child) { child.parent=this; this.children.push(child); },
+      replaceChildren() { this.children.forEach((child) => { child.parent=null; }); this.children=[]; },
+      setAttribute(key,value) { this.attributes[key]=String(value); },
+      addEventListener(key,callback) { this.listeners[key]=callback; },
+      focus() { focused=this; },
+      closest(selector) { return selector==='[data-cell]' && this.dataset.cell!==undefined ? this : null; },
+      contains(child) { while(child) { if(child===this)return true; child=child.parent; } return false; },
+    };
+  }
+  const controls = Object.fromEntries(['board','viewport','message','mines','time','new','flag-mode','level','difficulty','record','storage','fallback'].map((key)=>[key,node()]));
+  const section={hidden:false};
+  const host={querySelector(selector) { return controls[selector.slice(11,-1)]; },closest(){return section;},addEventListener() {}};
+  const document={hidden:false,createElement:node,addEventListener(key,callback){documentEvents[key]=callback;}};
+  const context={window:{localStorage:storage,addEventListener(key,callback){pageEvents[key]=callback;}},document,Intl,
+    Date:class extends Date { static now(){return clock;} },setInterval(callback){timers.set(++timerId,callback);return timerId;},clearInterval(id){timers.delete(id);}};
+  vm.runInNewContext(read('minesweeper.js'),context);
+  const api=context.window.PortfolioMinesweeper.mount(host,{text:(key)=>translations.en[key],locale:()=> 'en'});
+  const cells=()=>controls.board.children.flatMap((row)=>row.children.map((wrapper)=>wrapper.children[0]));
+  const click=(index,flag=false)=>controls.board.listeners[flag?'contextmenu':'click']({target:cells()[index],preventDefault(){}});
+  return {api,controls,data,storage,timers,document,documentEvents,pageEvents,cells,click,
+    advance(ms){clock+=ms;[...timers.values()].forEach((callback)=>callback());},
+    get focused(){return focused;},
+    changeLevel(level){controls.level.value=level;controls.level.listeners.change();}};
+}
+
+test('Saved Minesweeper: all difficulties round-trip ready, playing, won and lost states', () => {
+  for (const configuration of Object.values(LEVELS)) {
+    const game=new Game({...configuration,random:()=>.5});
+    game.toggleFlag(game.cells.length-1);
+    assert.deepEqual(Game.restore(game.snapshot(),configuration).snapshot(),game.snapshot());
+    game.toggleFlag(game.cells.length-1);game.reveal(0);
+    const restored=Game.restore(game.snapshot(),configuration);
+    assert.deepEqual(restored.snapshot(),game.snapshot());
+    assert.equal(restored.opened,game.opened);
+    assert.deepEqual(restored.cells.map((cell)=>cell.adjacent),game.cells.map((cell)=>cell.adjacent));
+    const lost=Game.restore(game.snapshot(),configuration);
+    lost.reveal(lost.cells.findIndex((cell)=>cell.mine));
+    assert.equal(Game.restore(lost.snapshot(),configuration).state,'lost');
+    game.cells.forEach((cell,index)=>{if(!cell.mine)game.reveal(index);});
+    assert.equal(Game.restore(game.snapshot(),configuration).state,'won');
+  }
+});
+
+test('Saved Minesweeper: malformed cells, forged states and oversized storage are rejected safely', () => {
+  const game=makeGame();game.reveal(0);const valid=game.snapshot();
+  for(const change of [
+    {columns:1000000},{state:'unknown'},{mineCells:[]},{flagged:[-1]},{revealed:['0']},
+    {flagged:[2,2]},{revealed:[...valid.revealed,valid.mineCells[0]]},{state:'won'},
+    {state:'lost',exploded:-1},{revealed:null},{flagged:Array(500).fill(0)},
+  ]) assert.throws(()=>Game.restore({...valid,...change},LEVELS.intermediate),TypeError);
+  for(const raw of ['null','{}','{','x'.repeat(20001),JSON.stringify({version:1,level:'__proto__'})]) {
+    const restored=readSavedState({getItem:()=>raw});assert.equal(restored.game,null);
+  }
+  assert.equal(readSavedState({getItem(){throw new Error('Denied');}}).game,null);
+  const state=bootSavedGame({saved:'malformed',writeBlocked:true});
+  assert.doesNotThrow(()=>state.click(0));
+  assert.ok(state.controls.storage.textContent.includes('unavailable'));
+  assert.ok(state.cells()[0].className.includes('is-open'));
+});
+
+test('Saved Minesweeper: reload restores flags, mode, focus and elapsed time; hidden games pause', () => {
+  const state=bootSavedGame();state.api.setActive(true);state.click(0);
+  const flag=state.cells().findIndex((cell)=>!cell.className.includes('is-open'));
+  state.click(flag,true);state.controls['flag-mode'].listeners.click();state.advance(7000);
+  state.pageEvents.pagehide();
+  const snapshot=JSON.parse(state.data.get('portfolio.minesweeper'));
+  assert.equal(snapshot.elapsed,7);assert.equal(snapshot.flagMode,true);assert.equal(snapshot.focusIndex,flag);
+  const reload=bootSavedGame({data:state.data});
+  assert.equal(reload.controls.time.textContent,'007');
+  assert.ok(reload.controls.storage.textContent.includes('restored'));
+  assert.equal(reload.cells()[flag].textContent,'⚑');
+  assert.equal(reload.cells()[flag].tabIndex,0);
+  assert.equal(reload.controls.board.dataset.mode,'flag');
+  assert.deepEqual(reload.cells().map((cell)=>cell.className),state.cells().map((cell)=>cell.className));
+  reload.api.setActive(true);reload.advance(3000);assert.equal(reload.controls.time.textContent,'010');
+  reload.api.setActive(false);reload.advance(120000);assert.equal(reload.controls.time.textContent,'010');
+  reload.api.setActive(true);reload.document.hidden=true;reload.documentEvents.visibilitychange();
+  reload.advance(120000);assert.equal(reload.controls.time.textContent,'010');
+  reload.document.hidden=false;reload.documentEvents.visibilitychange();reload.advance(2000);
+  assert.equal(reload.controls.time.textContent,'012');
+  reload.changeLevel('expert');assert.equal(reload.cells().length,480);assert.equal(reload.controls.mines.textContent,'99');
+  assert.equal(reload.controls.board.attributes['aria-colcount'],'30');
+  reload.changeLevel('beginner');assert.equal(reload.cells().length,81);assert.equal(reload.controls.mines.textContent,'10');
+  assert.equal(reload.controls.time.textContent,'000');
+});
+
+function nearWin(level, elapsed, records) {
+  const game=new Game({...LEVELS[level],random:()=>.5});game.reveal(0);
+  game.cells.forEach((cell,index)=>{if(!cell.mine)game.reveal(index);});
+  const snapshot=game.snapshot();
+  const last=game.cells.findIndex((cell)=>!cell.mine && cell.adjacent>0);
+  snapshot.state='playing';snapshot.flagged=[];snapshot.revealed=snapshot.revealed.filter((index)=>index!==last);
+  return {saved:{version:1,level,game:snapshot,elapsed,records,flagMode:false,focusIndex:last,previousLayout:''},last};
+}
+
+test('Saved Minesweeper: wins update only faster records, persist per level, and losses never count', () => {
+  const initial=nearWin('beginner',7,{beginner:20,intermediate:42});
+  const state=bootSavedGame({saved:initial.saved});state.api.setActive(true);state.advance(2000);state.click(initial.last);
+  assert.equal(state.controls.message.dataset.state,'won');
+  let saved=JSON.parse(state.data.get('portfolio.minesweeper'));
+  assert.equal(saved.records.beginner,9);assert.equal(saved.records.intermediate,42);
+  assert.equal(state.controls.record.textContent,'9 s');
+  const reload=bootSavedGame({data:state.data});assert.equal(reload.controls.record.textContent,'9 s');
+  const slower=nearWin('beginner',30,saved.records);
+  const next=bootSavedGame({saved:slower.saved});next.api.setActive(true);next.click(slower.last);
+  saved=JSON.parse(next.data.get('portfolio.minesweeper'));assert.equal(saved.records.beginner,9);
+  next.changeLevel('intermediate');assert.equal(next.controls.record.textContent,'42 s');
+  next.changeLevel('expert');assert.equal(next.controls.record.textContent,translations.en.gameNoRecord);
+  next.click(0);saved=JSON.parse(next.data.get('portfolio.minesweeper'));
+  next.click(saved.game.mineCells[0]);
+  assert.equal(next.controls.message.dataset.state,'lost');
+  assert.equal(JSON.parse(next.data.get('portfolio.minesweeper')).records.expert,undefined);
+});
+
+const { clampPosition, readSettings } = require('../robot.js');
+
+function bootRobot({ data=new Map(), reduced=false, blocked=false, saved }={}) {
+  if(saved!==undefined)data.set('portfolio.robot',typeof saved==='string'?saved:JSON.stringify(saved));
+  let focused;
+  const storage={getItem(key){if(blocked)throw new Error('Denied');return data.get(key)??null;},setItem(key,value){if(blocked)throw new Error('Denied');data.set(key,value);}};
+  const events={},timers=new Map();let timer=0;
+  function node(){const captured=new Set();return {hidden:false,attributes:{},listeners:{},dataset:{},style:{},
+    setAttribute(key,value){this.attributes[key]=String(value);},addEventListener(key,callback){this.listeners[key]=callback;},
+    focus(){focused=this;},setPointerCapture(id){captured.add(id);},hasPointerCapture(id){return captured.has(id);},releasePointerCapture(id){captured.delete(id);}};}
+  const controls=Object.fromEntries(['handle','pause','minimize','show','expanded'].map((key)=>[key,node()]));
+  const host=node();host.hidden=true;
+  host.querySelector=(selector)=>selector==='.robot-expanded'?controls.expanded:controls[selector.slice(12,-1)];
+  host.getBoundingClientRect=()=>({left:parseFloat(host.style.left)||0,top:parseFloat(host.style.top)||0,width:host.dataset.minimized==='true'?46:72,height:host.dataset.minimized==='true'?44:162});
+  const media={matches:reduced,addEventListener(key,callback){this[key]=callback;}};
+  const window={localStorage:storage,innerWidth:1280,innerHeight:720,matchMedia:()=>media,addEventListener(key,callback){events[key]=callback;},setTimeout(callback){timers.set(++timer,callback);return timer;},clearTimeout(id){timers.delete(id);}};
+  const context={window,document:{querySelector(){return {getBoundingClientRect:()=>({bottom:70})};}}};
+  vm.runInNewContext(read('robot.js'),context);
+  const api=window.PortfolioRobot.mount(host,{text:(key)=>translations.en[key]});
+  return {host,controls,data,media,events,window,api,timers,get focused(){return focused;}};
+}
+
+test('Robot: storage validation and viewport clamping reject malformed positions', () => {
+  const bounds={minX:8,maxX:240,minY:78,maxY:550};
+  assert.deepEqual(clampPosition({x:-200,y:10000},bounds),{x:8,y:550});
+  assert.deepEqual(clampPosition({x:NaN,y:Infinity},bounds),{x:240,y:550});
+  for(const raw of ['null','{}','{',JSON.stringify({version:1,x:'5px',y:1,paused:false,minimized:false}),JSON.stringify({version:1,x:-1,y:1,paused:false,minimized:false})]) {
+    assert.deepEqual(readSettings({getItem:()=>raw}),{x:1,y:1,paused:false,minimized:false});
+  }
+  assert.deepEqual(readSettings({getItem(){throw new Error('Denied');}}),{x:1,y:1,paused:false,minimized:false});
+});
+
+test('Robot: mouse/touch drag, pointer cancellation, keyboard movement and restoration', () => {
+  const state=bootRobot();const handle=state.controls.handle;
+  assert.equal(state.host.hidden,false);
+  const initial=state.host.getBoundingClientRect();
+  const pointer={button:0,isPrimary:true,pointerId:1,clientX:initial.left+30,clientY:initial.top+30,preventDefault(){}};
+  handle.listeners.pointerdown(pointer);
+  handle.listeners.pointermove({...pointer,clientX:pointer.clientX-200,clientY:pointer.clientY-100,pointerType:'touch'});
+  handle.listeners.pointerup(pointer);
+  assert.equal(parseFloat(state.host.style.left),initial.left-200);
+  assert.equal(parseFloat(state.host.style.top),initial.top-100);
+  assert.equal(state.host.dataset.dragging,'false');
+  assert.equal(state.focused,handle);
+  handle.listeners.keydown({key:'ArrowLeft',preventDefault(){}});
+  assert.equal(parseFloat(state.host.style.left),initial.left-212);
+  const restored=bootRobot({data:state.data});
+  assert.equal(restored.host.style.left,state.host.style.left);
+  assert.equal(restored.host.style.top,state.host.style.top);
+  handle.listeners.pointerdown(pointer);handle.listeners.pointercancel(pointer);
+  assert.equal(state.host.dataset.dragging,'false');
+  state.window.innerWidth=320;state.window.innerHeight=500;state.events.resize();
+  assert.ok(parseFloat(state.host.style.left)<=240);
+  assert.ok(parseFloat(state.host.style.top)<=330);
+  handle.listeners.keydown({key:'Home',preventDefault(){}});
+  assert.equal(parseFloat(state.host.style.left),240);
+  assert.equal(parseFloat(state.host.style.top),330);
+});
+
+test('Robot: minimize, pause, focus return and reduced-motion support remain usable without storage', () => {
+  const state=bootRobot({blocked:true});
+  state.controls.pause.listeners.click();assert.equal(state.host.dataset.paused,'true');
+  state.controls.minimize.listeners.click();assert.equal(state.host.dataset.minimized,'true');assert.equal(state.focused,state.controls.show);
+  state.controls.show.listeners.click();assert.equal(state.host.dataset.minimized,'false');assert.equal(state.focused,state.controls.handle);
+  const reduced=bootRobot({reduced:true});assert.equal(reduced.host.dataset.paused,'true');assert.equal(reduced.controls.pause.disabled,true);
+  reduced.media.matches=false;reduced.media.change();assert.equal(reduced.controls.pause.disabled,false);
+  reduced.controls.pause.listeners.click();assert.equal(reduced.host.dataset.paused,'false');
+  reduced.media.matches=true;reduced.media.change();assert.equal(reduced.host.dataset.paused,'true');
+});
+
+test('Robot appearance and privacy: transparent narrow mascot, original vector art and disclosed local storage', () => {
+  const rule=css.match(/\.robot-widget\s*\{([^}]+)\}/)[1];
+  assert.match(rule,/width:\s*72px/);assert.match(rule,/background:\s*transparent/);assert.match(rule,/border:\s*0/);
+  assert.ok(!elements.some((node)=>node.attributes.class==='robot-wave'));
+  assert.match(css,/robot-nod/);
+  assert.match(css,/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.robot-art \*\s*\{\s*animation:\s*none/);
+  assert.equal(tagged('script').find((node)=>node.attributes.src==='robot.js').attributes.defer,'');
+  for(const locale of locales){
+    for(const key of ['robotMove','robotPause','robotResume','robotMinimize','robotShow','gameStorageUnavailable'])assert.ok(translations[locale][key]);
+    assert.match(translations[locale].privacy,/Minesweeper|Сап[её]р/);
+    assert.match(translations[locale].privacy,/robot|робот/);
+  }
+  for(const filename of ['robot.js','minesweeper.js'])assert.ok(!/innerHTML\s*=|\beval\s*\(|fetch\s*\(|document\.cookie\s*=/.test(read(filename)));
 });
