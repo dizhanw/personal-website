@@ -28,6 +28,80 @@
   const isSupported = (locale) => Object.hasOwn(translations, locale);
   let currentLocale;
   let minesweeperUI;
+  let movieTour;
+
+  function mountMovieTour(host) {
+    const slides = Array.from(host.querySelectorAll('[data-movie-slide]'));
+    const previous = host.querySelector('[data-movie-prev]');
+    const next = host.querySelector('[data-movie-next]');
+    const play = host.querySelector('[data-movie-play]');
+    const counter = host.querySelector('[data-movie-status]');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let index = 0;
+    let active = false;
+    let playing = false;
+    let timer;
+    const text = (key) => {
+      const value = translations[currentLocale][key];
+      return typeof value === 'string' && value.trim() ? value : translations.en[key];
+    };
+
+    function schedule() {
+      window.clearTimeout(timer);
+      if (active && playing && !document.hidden) {
+        timer = window.setTimeout(() => { index = (index + 1) % slides.length; render(); }, 7000);
+      }
+    }
+
+    function render() {
+      slides.forEach((slide, position) => {
+        slide.hidden = !active || position !== index;
+        if (!slide.hidden) {
+          const image = slide.querySelector('img');
+          // Request full slides only when visited, keeping the home page light.
+          if (!image.getAttribute('src')) image.setAttribute('src', image.dataset.src);
+        }
+      });
+      host.dataset.playing = String(playing && active && !document.hidden);
+      play.textContent = text(playing ? 'movieTourPause' : 'movieTourPlay');
+      const summary = text('movieTourStatus').replace('{current}', String(index + 1))
+        .replace('{total}', String(slides.length)).replace('{title}', text('movieSlide' + (index + 1) + 'Title'));
+      // Automatic transitions must not repeatedly interrupt screen readers.
+      counter.setAttribute('aria-live', playing ? 'off' : 'polite');
+      counter.textContent = summary;
+      schedule();
+    }
+
+    function move(direction) {
+      playing = false;
+      index = (index + direction + slides.length) % slides.length;
+      render();
+    }
+
+    host.querySelector('[data-movie-fallback]').hidden = true;
+    [previous, next, play].forEach((button) => { button.disabled = false; });
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    play.addEventListener('click', () => { playing = !playing; render(); });
+    host.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        move(event.key === 'ArrowLeft' ? -1 : 1);
+      }
+    });
+    document.addEventListener('visibilitychange', render);
+    motion.addEventListener('change', () => { if (motion.matches) { playing = false; render(); } });
+    return {
+      refreshLanguage: render,
+      setActive(value) {
+        active = value;
+        index = 0;
+        playing = active && !motion.matches;
+        render();
+      },
+    };
+  }
 
   function captureReadingPosition() {
     const position = { left: window.scrollX, top: window.scrollY };
@@ -90,6 +164,7 @@
     }
     currentLocale = locale;
     if (minesweeperUI) minesweeperUI.refreshLanguage();
+    if (movieTour) movieTour.refreshLanguage();
     // Geometry reads flush layout. Retain the section's offset from the current
     // header, including when a translated brand makes the header wrap.
     const top = position.section
@@ -108,7 +183,7 @@
     const nextView = views.has(id) ? id : 'about';
     sections.forEach((section) => { section.hidden = section.id !== nextView; });
     navLinks.forEach((link) => {
-      if (link.getAttribute('href') === '#' + nextView) link.setAttribute('aria-current', 'page');
+      if (link.getAttribute('href') === '#' + (nextView === 'movie-catalog' ? 'projects' : nextView)) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
     viewHeadings.forEach(({ element, view, level }) => {
@@ -116,6 +191,7 @@
     });
     currentView = nextView;
     root.dataset.activeView = nextView;
+    if (movieTour) movieTour.setActive(nextView === 'movie-catalog');
     window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
     if (focus) views.get(nextView).focus({ preventScroll: true });
   }
@@ -174,6 +250,11 @@
   root.classList.add('single-view');
   syncView();
   applyLanguage(initialLocale);
+  const movieHost = document.querySelector('[data-movie-tour]');
+  if (movieHost) {
+    movieTour = mountMovieTour(movieHost);
+    movieTour.setActive(currentView === 'movie-catalog');
+  }
   const gameHost = document.querySelector('[data-minesweeper]');
   if (gameHost && window.PortfolioMinesweeper) {
     minesweeperUI = window.PortfolioMinesweeper.mount(gameHost, {

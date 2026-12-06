@@ -162,7 +162,7 @@ function allFiles(directory = root) {
 
 // Execute the actual controller with a deliberately minimal DOM adapter. This
 // verifies logic and event wiring; it cannot measure browser layout or focus paint.
-function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked = false, missingStorage = false, dictionary = translations, layout = {}, hash = '', initialScroll = 240, reducedMotion = false } = {}) {
+function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked = false, missingStorage = false, dictionary = translations, layout = {}, hash = '', initialScroll = 240, reducedMotion = false, movie = false } = {}) {
   function element(node) {
     const attributes = { ...node.attributes };
     return {
@@ -180,6 +180,17 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
       disabled: Object.hasOwn(attributes, 'disabled'),
       setAttribute(name, value) { attributes[name] = String(value); },
       addEventListener(name, callback) { this[name] = callback; },
+      querySelector(selector) { return this.querySelectorAll(selector)[0] || null; },
+      querySelectorAll(selector) {
+        return nodes.filter((item, index) => {
+          const candidate = elements[index];
+          const matches = selector.startsWith('[') ? Object.hasOwn(item.attributes, selector.slice(1, -1)) : candidate.tag === selector;
+          if (!matches) return false;
+          let parent = candidate.parent;
+          while (parent) { if (parent === node) return true; parent = parent.parent; }
+          return false;
+        });
+      },
       getBoundingClientRect() {
         if (this.hidden) return { top: 0, bottom: 0 };
         const currentLayout = layout[rootNode.lang] || {};
@@ -224,6 +235,8 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
     documentElement: rootNode,
     title: text(tagged('title')[0]),
     activeElement: buttons[0],
+    hidden: false,
+    addEventListener(name, callback) { this[name] = callback; },
     querySelectorAll(selector) {
       queries.push(selector);
       const values = { '[data-language]': buttons, '[data-i18n]': content, '[data-i18n-label]': labels, '[data-i18n-alt]': altNodes,
@@ -231,13 +244,16 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
       assert.ok(Object.hasOwn(values, selector), `Unexpected selector: ${selector}`);
       return values[selector];
     },
-    querySelector(selector) { queries.push(selector); if (selector === '[data-minesweeper]') return null; if (selector === '[data-sports-toggle]') return sportsToggle; if (selector === 'header') return header; assert.equal(selector, 'meta[property="og:locale"]'); return ogLocale; },
+    querySelector(selector) { queries.push(selector); if (selector === '[data-movie-tour]') return movie ? find('data-movie-tour')[0] : null; if (selector === '[data-minesweeper]') return null; if (selector === '[data-sports-toggle]') return sportsToggle; if (selector === 'header') return header; assert.equal(selector, 'meta[property="og:locale"]'); return ogLocale; },
     getElementById(id) { assert.equal(id, 'language-status'); return status; },
   };
   const scrolls = [];
   const history = [hash];
   let historyIndex = 0;
   const listeners = {};
+  const timers = new Map();
+  let timerId = 0;
+  const media = { matches: reducedMotion, addEventListener(name, callback) { this[name] = callback; } };
   const window = {
     portfolioTranslations: dictionary, location: { hash },
     addEventListener(name, handler) { (listeners[name] ||= []).push(handler); },
@@ -247,7 +263,9 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
       back() { if (historyIndex > 0) { window.location.hash = history[--historyIndex]; (listeners.popstate || []).forEach((handler) => handler()); (listeners.hashchange || []).forEach((handler) => handler()); } },
       forward() { if (historyIndex < history.length - 1) { window.location.hash = history[++historyIndex]; (listeners.popstate || []).forEach((handler) => handler()); (listeners.hashchange || []).forEach((handler) => handler()); } },
     },
-    matchMedia() { return { matches: reducedMotion }; }, innerHeight: 700,
+    matchMedia() { return media; }, innerHeight: 700,
+    setTimeout(callback) { timers.set(++timerId, callback); return timerId; },
+    clearTimeout(id) { timers.delete(id); },
     scrollX: 0, scrollY: initialScroll,
     scrollTo(position) { scrolls.push(position); this.scrollX = position.left; this.scrollY = position.top; },
   };
@@ -255,7 +273,7 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
   if (accessBlocked) Object.defineProperty(context, 'localStorage', { get() { throw new Error('Storage getter denied'); } });
   else if (!missingStorage) context.localStorage = storage;
   vm.runInNewContext(app, context, { timeout: 1000 });
-  return { document, rootNode, buttons, content, labels, status, store, operations, scrolls, classes, meta, metadata, ogLocale, ogAlternates, queries, window, sections, header, altNodes, links, listeners, headings, sportsToggle };
+  return { document, rootNode, buttons, content, labels, status, store, operations, scrolls, classes, meta, metadata, ogLocale, ogAlternates, queries, window, sections, header, altNodes, links, listeners, headings, sportsToggle, nodes, timers, media };
 }
 
 function assertLanguage(state, locale) {
@@ -298,7 +316,7 @@ test('Translation validator rejects missing, empty, undefined and corrupt values
 test('AC-01 / NFR-02: landmarks, headings, metadata, English fallback and synchronized content', () => {
   for (const tag of ['html', 'head', 'body', 'header', 'nav', 'main', 'footer', 'title']) assert.equal(tagged(tag).length, 1, tag);
   assert.equal(tagged('h1').length, 1);
-  assert.deepEqual(tagged('section').map((node) => node.attributes.id), ['about', 'projects', 'education', 'courses', 'experience', 'skills', 'minesweeper', 'contact']);
+  assert.deepEqual(tagged('section').map((node) => node.attributes.id), ['about', 'projects', 'movie-catalog', 'education', 'courses', 'experience', 'skills', 'minesweeper', 'contact']);
   assert.equal(tagged('html')[0].attributes.lang, 'en');
   const title = text(tagged('title')[0]).trim();
   assert.ok(title.length >= 15 && /KBTU|ҚБТУ|КБТУ/.test(title), 'Meaningful role-specific title');
@@ -471,7 +489,7 @@ test('NFR-01 / NFR-02 / NFR-05: declared responsive/motion rules, contrast and t
     assert.ok(ratio(colors[background], colors['control-border']) >= 3, `Control outline on ${background}`);
   }
   assert.ok(ratio(colors.accent, colors.paper) >= 4.5, 'Primary button text contrast');
-  const bytes = ['index.html', 'styles.css', 'app.js', 'translations.js', 'minesweeper.js', 'favicon.svg', 'assets/images/dizhan-portrait.webp'].reduce((sum, file) => sum + fs.statSync(path.join(root, file)).size, 0);
+  const bytes = ['index.html', 'styles.css', 'app.js', 'translations.js', 'minesweeper.js', 'favicon.svg', 'assets/images/dizhan-portrait.webp', 'assets/images/movie-catalog/slide-1.webp'].reduce((sum, file) => sum + fs.statSync(path.join(root, file)).size, 0);
   assert.ok(bytes <= 500000, 'Uncompressed runtime already below compressed transfer budget');
 });
 
@@ -659,7 +677,7 @@ test('Developer theme: dark surfaces, truthful profile, localized CTAs and uncha
     for (const key of ['profileStatus','profileLocation','profileFocus','ctaViewProjects','ctaEducation','ctaExploreSkills','ctaContact','ctaBackTop']) assert.ok(translations[locale][key]?.trim());
     assert.ok(!translations[locale].profileStatus.includes('open_to'), 'Do not fabricate job-seeking status');
   }
-  for (const id of ['about','projects','education','courses','experience','skills','minesweeper','contact']) {
+  for (const id of ['about','projects','movie-catalog','education','courses','experience','skills','minesweeper','contact']) {
     const section = tagged('section').find((node) => node.attributes.id === id);
     assert.equal(section.attributes.tabindex, '-1');
     const sourceLinks = elements.filter((node) => node.tag === 'a' && node.attributes.href?.startsWith('#'));
@@ -913,4 +931,77 @@ test('Minesweeper controls: pointer flags, explicit modes, keyboard selection an
   modeShortcut({ ...shortcut, ctrlKey: true });
   modeShortcut({ ...shortcut, target: { closest: () => ({}) } });
   assert.equal(board.dataset.mode, 'open', 'Browser shortcuts and editable inputs are preserved');
+});
+
+test('Movie Catalog tour: source images, five slides only, localized descriptions and deferred loading', () => {
+  const directory = 'assets/images/movie-catalog';
+  assert.deepEqual(fs.readdirSync(path.join(root, directory)).sort(), [1,2,3,4,5].map((n) => `slide-${n}.webp`));
+  const slides = elements.filter((node) => Object.hasOwn(node.attributes, 'data-movie-slide'));
+  assert.equal(slides.length, 5);
+  const movieSection = tagged('section').find((node) => node.attributes.id === 'movie-catalog');
+  assert.ok(!/members|thank you/i.test(text(movieSection)));
+  for (let index = 0; index < slides.length; index++) {
+    const image = slides[index].children.flatMap((node) => typeof node === 'string' ? [] : node.children).find((node) => node?.tag === 'img');
+    assert.equal(image.attributes['data-src'], `${directory}/slide-${index + 1}.webp`);
+    assert.ok(!image.attributes.src, 'Full slides are not requested on initial portfolio load');
+    assert.equal(image.attributes.width, '1280');
+    assert.equal(image.attributes.height, '720');
+    for (const locale of locales) assert.ok(translations[locale][image.attributes['data-i18n-alt']]);
+  }
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.movie-slide[^}]*animation:\s*none/);
+});
+
+test('Movie Catalog tour: navigation, playback, language switching and background cleanup', () => {
+  for (const locale of locales) {
+    const state = boot({ movie: true, saved: locale });
+    const get = (key) => state.nodes.find((node) => Object.hasOwn(node.attributes, key));
+    const slides = state.nodes.filter((node) => Object.hasOwn(node.attributes, 'data-movie-slide'));
+    const host = get('data-movie-tour');
+    const counter = get('data-movie-status');
+    const visible = () => slides.findIndex((slide) => !slide.hidden);
+    const navigate = (id) => state.links.find((link) => link.attributes.href === '#'+id).click({button:0,preventDefault(){}});
+    assert.equal(state.timers.size, 0);
+    assert.equal(visible(), -1);
+    navigate('movie-catalog');
+    assert.equal(visible(), 0);
+    assert.equal(state.timers.size, 1);
+    assert.equal(host.dataset.playing, 'true');
+    assert.equal(slides[0].querySelector('img').getAttribute('src'), 'assets/images/movie-catalog/slide-1.webp');
+    assert.equal(slides[1].querySelector('img').getAttribute('src'), null);
+    state.timers.values().next().value();
+    assert.equal(visible(), 1);
+    assert.equal(state.timers.size, 1, 'Exactly one timer after automatic transition');
+    get('data-movie-play').click();
+    assert.equal(state.timers.size, 0);
+    assert.equal(counter.attributes['aria-live'], 'polite');
+    get('data-movie-next').click();
+    assert.equal(visible(), 2);
+    for (const button of state.buttons) {
+      button.click();
+      assert.equal(visible(), 2, 'Language changes retain the current slide');
+      assert.ok(counter.textContent.includes(translations[button.dataset.language].movieSlide3Title));
+      assert.equal(get('data-movie-play').textContent, translations[button.dataset.language].movieTourPlay);
+    }
+    host.keydown({key:'ArrowLeft',preventDefault(){}});
+    assert.equal(visible(), 1);
+    get('data-movie-play').click();
+    assert.equal(state.timers.size, 1);
+    state.document.hidden = true;
+    state.document.visibilitychange();
+    assert.equal(state.timers.size, 0);
+    state.document.hidden = false;
+    state.document.visibilitychange();
+    assert.equal(state.timers.size, 1);
+    state.media.matches = true;
+    state.media.change();
+    assert.equal(state.timers.size, 0);
+    navigate('projects');
+    assert.equal(state.timers.size, 0);
+    assert.equal(visible(), -1);
+  }
+  const reduced = boot({movie:true,reducedMotion:true,hash:'#movie-catalog'});
+  assert.equal(reduced.timers.size, 0, 'Reduced-motion preference disables automatic playback on entry');
+  const deepLink = boot({movie:true,hash:'#movie-catalog'});
+  assert.equal(deepLink.rootNode.dataset.activeView, 'movie-catalog');
+  assert.equal(deepLink.timers.size, 1);
 });

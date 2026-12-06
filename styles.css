@@ -224,3 +224,32 @@ main > section[hidden] { display: none !important; }
 .mine-board[data-mode="flag"] .mine-cell { cursor: crosshair; }
 .mine-cell:focus-visible { position: relative; z-index: 3; outline: 3px solid #fcd34d; outline-offset: -4px; }
 @media (min-width: 42rem) { .game-controls { margin-left: auto; } }
+
+.movie-preview { display: block; border: 1px solid #594069; border-radius: .4rem; overflow: hidden; margin-bottom: 1rem; }
+.movie-preview img { display: block; width: 100%; height: auto; transition: transform .25s ease; }
+.movie-preview:hover img { transform: scale(1.04); }
+.movie-tour-open { margin-top: 1rem; }
+.movie-tour { min-width: 0; padding: clamp(.75rem, 2vw, 1.5rem); border: 1px solid #594069; border-radius: .75rem; background: radial-gradient(ellipse at top right, #28142f, transparent 65%), var(--surface); }
+.movie-tour-toolbar, .movie-tour-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+.movie-tour-toolbar { margin-bottom: 1rem; }
+.movie-stage { min-width: 0; }
+.movie-slide[hidden] { display: none; }
+.movie-slide { margin: 0; animation: tour-enter .45s ease-out both; }
+.movie-slide > a { display: block; overflow: hidden; border: 1px solid #594069; border-radius: .5rem; aspect-ratio: 16 / 9; background: #100b13; }
+.movie-slide img { display: block; width: 100%; height: auto; animation: tour-drift 7s linear both; }
+.movie-tour[data-playing="false"] .movie-slide img { animation-play-state: paused; }
+.movie-slide figcaption { padding: 1.25rem 0; }
+.movie-slide figcaption h3 { margin-bottom: .4rem; }
+.movie-slide figcaption p { max-width: 80ch; color: var(--muted); }
+.movie-tour-status { flex: 1 1 12rem; text-align: center; color: var(--ink); font: .8125rem/1.6 var(--mono); }
+@keyframes tour-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes tour-drift { from { transform: scale(1); } to { transform: scale(1.025); } }
+@media (max-width: 30rem) {
+  .movie-tour-controls { display: grid; grid-template-columns: 1fr 1fr; }
+  .movie-tour-status { grid-column: 1 / -1; grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .movie-slide, .movie-slide img { animation: none; }
+  .movie-preview img { transition: none; }
+  .movie-preview:hover img { transform: none; }
+}

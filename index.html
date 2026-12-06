@@ -193,13 +193,15 @@
           <div class="project-grid">
             <article class="project-card" aria-labelledby="movie-heading">
               <p data-i18n="movieType" class="eyebrow">Full-stack development</p>
-              <h3 data-i18n="movieTitle" id="movie-heading">Movie Website</h3>
+              <h3 id="movie-heading"><a href="#movie-catalog" data-i18n="movieTitle">Movie Catalog</a></h3>
+              <a class="movie-preview" href="#movie-catalog"><img src="assets/images/movie-catalog/slide-1.webp" width="1280" height="720" loading="lazy" decoding="async" alt="The opening slide of the Movie Catalog web development project, 2026." data-i18n-alt="movieSlide1Text"></a>
               <p data-i18n="movieDescription">A full-stack application for browsing movies, sharing opinions, and discovering highly rated titles.</p>
               <ul>
                 <li data-i18n="movieDetail1">Built a Django/DRF REST API with database models, registration, login, and movie comments.</li>
                 <li data-i18n="movieDetail2">Implemented ratings and a top-rated list; connected Angular components, routing, and HTTP requests to the backend.</li>
               </ul>
               <p class="tech-stack" lang="en">Python · Django · DRF · Angular · TypeScript · SQL</p>
+              <a class="button movie-tour-open" href="#movie-catalog" data-i18n="movieTourOpen">Watch the project tour</a>
             </article>
             <article class="project-card" aria-labelledby="churn-heading">
               <p data-i18n="churnType" class="eyebrow">Applied machine learning</p>
@@ -228,6 +230,39 @@
             <a href="#top" class="button" data-i18n="ctaBackTop">Back to profile</a>
           </div>
         </section>
+        <section id="movie-catalog" class="content-section movie-tour-view" aria-labelledby="movie-tour-heading" tabindex="-1">
+          <div class="section-heading"><p class="eyebrow" lang="en">PROJECT // 01</p><h2 id="movie-tour-heading" data-i18n="movieTourTitle">Movie Catalog — project tour</h2><p data-i18n="movieTourIntro">An animated walkthrough of Movie Catalog: the interface, technology stack, reviews, favorites and results. Five slides from the original project presentation.</p></div>
+          <div class="movie-tour" data-movie-tour role="region" aria-label="Movie Catalog — project tour" data-i18n-label="movieTourTitle">
+            <div class="movie-tour-toolbar"><a class="button" href="#projects" data-i18n="contactProjects">Back to projects</a><button class="button" type="button" data-movie-play data-i18n="movieTourPlay" disabled>Play slideshow</button></div>
+            <p data-movie-fallback data-i18n="movieTourUnavailable">Enable JavaScript to view the animated project presentation.</p>
+            <!-- Owner-provided Movie Catalog project.pdf, pages 1–5; no team or closing slides. -->
+            <div class="movie-stage" data-movie-stage aria-live="off">
+              <figure class="movie-slide" data-movie-slide hidden>
+                <a href="assets/images/movie-catalog/slide-1.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size slide" data-i18n-label="movieTourEnlarge"><img data-src="assets/images/movie-catalog/slide-1.webp" width="1280" height="720" decoding="async" alt="The opening slide of the Movie Catalog web development project, 2026." data-i18n-alt="movieSlide1Text"></a>
+                <figcaption><h3 data-i18n="movieSlide1Title">Movie Catalog</h3><p data-i18n="movieSlide1Text">The opening slide of the Movie Catalog web development project, 2026.</p></figcaption>
+              </figure>
+              <figure class="movie-slide" data-movie-slide hidden>
+                <a href="assets/images/movie-catalog/slide-2.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size slide" data-i18n-label="movieTourEnlarge"><img data-src="assets/images/movie-catalog/slide-2.webp" width="1280" height="720" decoding="async" alt="The movie catalog interface and an overview of browsing movies, reviews and favorites, with a separate REST API and frontend." data-i18n-alt="movieSlide2Text"></a>
+                <figcaption><h3 data-i18n="movieSlide2Title">The application</h3><p data-i18n="movieSlide2Text">The movie catalog interface and an overview of browsing movies, reviews and favorites, with a separate REST API and frontend.</p></figcaption>
+              </figure>
+              <figure class="movie-slide" data-movie-slide hidden>
+                <a href="assets/images/movie-catalog/slide-3.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size slide" data-i18n-label="movieTourEnlarge"><img data-src="assets/images/movie-catalog/slide-3.webp" width="1280" height="720" decoding="async" alt="The project technology slide: Python, Django REST Framework and JWT on the backend; TypeScript, HTML, CSS and Angular on the frontend; Postman and GitHub as tools." data-i18n-alt="movieSlide3Text"></a>
+                <figcaption><h3 data-i18n="movieSlide3Title">Technology stack</h3><p data-i18n="movieSlide3Text">The project technology slide: Python, Django REST Framework and JWT on the backend; TypeScript, HTML, CSS and Angular on the frontend; Postman and GitHub as tools.</p></figcaption>
+              </figure>
+              <figure class="movie-slide" data-movie-slide hidden>
+                <a href="assets/images/movie-catalog/slide-4.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size slide" data-i18n-label="movieTourEnlarge"><img data-src="assets/images/movie-catalog/slide-4.webp" width="1280" height="720" decoding="async" alt="Screenshots of the review form with a rating and comment, and the favorite movies list." data-i18n-alt="movieSlide4Text"></a>
+                <figcaption><h3 data-i18n="movieSlide4Title">Reviews and favorites</h3><p data-i18n="movieSlide4Text">Screenshots of the review form with a rating and comment, and the favorite movies list.</p></figcaption>
+              </figure>
+              <figure class="movie-slide" data-movie-slide hidden>
+                <a href="assets/images/movie-catalog/slide-5.webp" target="_blank" rel="noopener noreferrer" aria-label="Open full-size slide" data-i18n-label="movieTourEnlarge"><img data-src="assets/images/movie-catalog/slide-5.webp" width="1280" height="720" decoding="async" alt="The results slide highlights frontend/backend separation, JWT authentication, role-based access and Postman API documentation." data-i18n-alt="movieSlide5Text"></a>
+                <figcaption><h3 data-i18n="movieSlide5Title">Results and takeaways</h3><p data-i18n="movieSlide5Text">The results slide highlights frontend/backend separation, JWT authentication, role-based access and Postman API documentation.</p></figcaption>
+              </figure>
+            </div>
+            <div class="movie-tour-controls"><button class="button" type="button" data-movie-prev data-i18n="movieTourPrev" disabled>Previous slide</button><p class="movie-tour-status" data-movie-status role="status" aria-live="off" aria-atomic="true"></p><button class="button" type="button" data-movie-next data-i18n="movieTourNext" disabled>Next slide</button></div>
+            <p class="game-help" data-i18n="movieTourOriginal">Original presentation slides are in English. Controls and descriptions follow your selected language.</p>
+          </div>
+        </section>
+
         <section id="education" class="detail-section" aria-labelledby="education-heading" tabindex="-1">
           <div class="section-title">
             <span class="section-prefix" aria-hidden="true">02 //</span>
