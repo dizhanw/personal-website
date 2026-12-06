@@ -38,7 +38,7 @@ Do not treat bracketed examples as personal facts.
   active locale while retaining machine-readable ISO dates in `time` elements.
 - Provide an instant, keyboard-operable Қазақша / Русский / English switcher
   on every view. Keep the current section, focus, and scroll position when
-  changing languages. Default to `kk`; remember only the chosen locale in
+  changing languages. Default to `en`; remember only the chosen locale in
   local storage, and handle unavailable storage without breaking switching.
 - Use mobile-first responsive CSS and flexible layouts. Avoid fixed text
   heights, hover-only interaction, and truncation of translated text.
@@ -67,7 +67,7 @@ Do not treat bracketed examples as personal facts.
 | FR-03 | Show skills with supporting project or learning context; avoid invented credentials or ratings. | US-03 / AC-03 |
 | FR-04 | Provide complete Kazakh, Russian, and English content from a shared translation dictionary. | US-04 / AC-04 |
 | FR-05 | Switch language instantly on every view, updating visible text, accessible labels, localized dates, and document language without a reload. | US-04 / AC-04 |
-| FR-06 | Restore a valid saved locale on return; use Kazakh when missing or invalid, and function when storage is blocked. | US-04 / AC-04 |
+| FR-06 | Restore a valid saved locale on return; use English when missing or invalid, and fall back to English when storage is blocked. | US-04 / AC-04 |
 | FR-07 | Let visitors navigate all sections and follow owner-approved public profile/project links with a keyboard or pointer. | US-05 / AC-05 |
 | FR-08 | Serve the same complete static portfolio through the free InfinityFree subdomain over HTTPS, with working anchors and assets. | US-06 / AC-06 |
 
@@ -117,7 +117,7 @@ selection so I can read the entire portfolio comfortably.
 
 **AC-04 (FR-04, FR-05, FR-06; NFR-01, NFR-02, NFR-03, NFR-06):** Given any
 view and a valid, missing, or invalid saved locale, when I load the page, then
-the valid saved locale is used or Kazakh is the default. When I select each of
+the valid saved locale is used or English is the default. When I select each of
 the three languages, then all translatable text, dates, accessible labels, and
 root `lang` update without reloading or losing my section, focus, or scroll
 position. Reloading retains the choice if storage works; blocked storage causes

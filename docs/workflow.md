@@ -57,3 +57,22 @@ adding features. Maps to NFR-06 and explains FR-01, FR-03–FR-07. Reviewed docu
 anchors, code references, Mermaid participants/nodes, and whitespace; no runtime
 changes or new browser acceptance claims. Commit and push this report to
 `origin main` per the standing instruction.
+
+## Acceptance suite and English fallback — 2026-12-06
+
+Owner requested `tests/verify.test.js` using Node built-ins, covering translation
+completeness/Unicode, accessibility source, security/privacy scans and English
+fallback for invalid/blocked storage. This overrides the initial kk default;
+AGENTS.md FR-06/AC-04 and the current architecture/README now say en. Historic
+MVP notes above describe the earlier Kazakh fallback. Scope: FR-04–FR-07, AC-01,
+AC-04, AC-05, and automated portions of NFR-01–NFR-06.
+
+First run: 10 passes, 4 failures from the old default. Fixed controller fallback
+and synchronized default HTML text, metadata, lang, labels and pressed state.
+The existing storage exception handling, focus styles, translations, and privacy
+checks needed no unrelated changes. Replaced the old duplicated verify.mjs
+assertions with a compatibility entry point to the new suite. Added negative
+fixtures to verify detectors catch invalid translations and synthetic exposures;
+fixtures stay in memory and findings redact values. Final result: 14 passing
+tests. No new dependency, private data or invented personal content was added.
+See verification.md for scope limits and remaining manual/deployment acceptance.

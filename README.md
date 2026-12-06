@@ -39,11 +39,11 @@ The four runtime files live at the root, as requested for this implementation.
 .
 ├── AGENTS.md
 ├── README.md
-├── index.html              # Semantic layout and complete Kazakh fallback
+├── index.html              # Semantic layout and complete English fallback
 ├── styles.css              # Responsive layout and reduced-motion support
 ├── app.js                  # Language switching and optional persistence
 ├── translations.js         # Matching kk/ru/en content dictionaries
-├── tests/verify.mjs         # Dependency-free behavior and structural checks
+├── tests/verify.test.js     # Node built-in acceptance and security suite
 └── docs/
     ├── workflow.md         # Decisions and requirement mapping
     └── verification.md     # Evidence and remaining release checks
@@ -72,13 +72,15 @@ Run the repeatable checks with Node.js 18 or newer (development only):
 ```sh
 node --check app.js
 node --check translations.js
-node tests/verify.mjs
+node --test tests/verify.test.js
 ```
 
 The behavior harness uses a simulated DOM and storage; it complements browser
 checks and does not establish screen-reader or complete WCAG conformance.
-With JavaScript disabled, the Kazakh page remains readable and navigation works;
-language buttons become available when JavaScript loads.
+With JavaScript disabled, the English page remains readable and navigation works;
+language buttons become available when JavaScript loads. A missing, invalid, or
+unreadable saved locale defaults to English. Valid saved Kazakh and Russian
+preferences are retained. Storage write failures do not interrupt switching.
 
 ## Traceability
 

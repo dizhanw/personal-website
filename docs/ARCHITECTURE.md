@@ -3,7 +3,9 @@
 ## Scope and source of truth
 
 This document describes the implemented static MVP inspected on 2026-12-06 at
-source revision `bfe02c9`. The runtime consists of `index.html`, `styles.css`,
+initial source revision `bfe02c9`, refreshed in the verification-suite change
+to document the owner-requested English fallback. The runtime consists of
+`index.html`, `styles.css`,
 `app.js`, and `translations.js`, all in the repository root. Paths in this
 report are repository-relative. The diagrams describe current behavior rather
 than a proposed backend or a future portfolio with additional content.
@@ -22,7 +24,7 @@ the same sections, not separate pages or routes. The locale is not encoded in th
 URL; copying a section URL does not share the sender's selected language.
 
 ```text
-/  (index.html; default language kk)
+/  (index.html; default language en)
 |
 +-- #top         Body start; brand link and footer return link
 |
@@ -148,7 +150,7 @@ components or custom elements.
 
 | Component | Source | Responsibility and boundary |
 | --- | --- | --- |
-| Document shell and views | `index.html` | Semantic header, navigation, main sections, footer, skip link, and live region. Contains complete default Kazakh copy and disabled language buttons before controller initialization. |
+| Document shell and views | `index.html` | Semantic header, navigation, main sections, footer, skip link, and live region. Contains complete default English copy and disabled language buttons before controller initialization. |
 | Presentation | `styles.css` | Mobile-first layout, a `42rem` desktop breakpoint, sticky header, contrast colors, focus indicators, anchor scroll offsets, and a subtle introductory animation. Reduced-motion preference disables animation and smooth scrolling. |
 | Locale dictionary | `translations.js` | Exposes `window.portfolioTranslations` with `kk`, `ru`, and `en` objects sharing the same flat content keys. Includes titles, descriptions, body text, labels, and language-change messages. No network fetch or server lookup. |
 | Controller | `app.js` | An immediately invoked function encapsulates locale initialization, validation, DOM updates, button event listeners, and optional preference persistence. Reads the dictionary through its single global property. |
@@ -157,15 +159,15 @@ components or custom elements.
 
 ### DOM rendering pipeline
 
-1. The browser parses `index.html`, including UTF-8 metadata and real Kazakh
+1. The browser parses `index.html`, including UTF-8 metadata and real English
    content. The linked stylesheet controls layout; no client-side template
    engine is needed to create the page.
 2. The two classic deferred scripts execute in document order after parsing:
    `translations.js` first, then `app.js`. The controller depends on the
    dictionary being available before it runs.
-3. The controller captures DOM references, starts with `initialLocale = 'kk'`,
+3. The controller captures DOM references, starts with `initialLocale = 'en'`,
    and tries to read the stored language. A supported saved value overrides the
-   default; a missing, invalid, or unreadable value leaves Kazakh selected.
+   default; a missing, invalid, or unreadable value leaves English selected.
 4. `applyLanguage(initialLocale)` updates the existing DOM. The controller then
    enables the language buttons and attaches their click handlers.
 5. On a different supported language, `applyLanguage` records the scroll
@@ -189,8 +191,8 @@ Translation text is assigned as text rather than interpreted as HTML. Language
 abbreviations and their native accessible names are fixed in markup with their
 own `lang` attributes. Technical product names are intentionally unchanged.
 There are no dates to localize in this MVP. If JavaScript fails or is disabled,
-Kazakh content and native anchors remain usable, while language controls remain
-disabled. A saved non-Kazakh locale may briefly follow the initial Kazakh markup
+English content and native anchors remain usable, while language controls remain
+disabled. A saved non-English locale may briefly follow the initial English markup
 because stored preference is applied after document parsing.
 
 ### Navigation and client-side state
@@ -225,10 +227,10 @@ Layout fixes apply once, and switching needs no additional requests or duplicate
 page navigation. The small set of strings is delivered with the initial page.
 
 **Trade-offs:** All three languages are downloaded even when only one is used.
-The Kazakh fallback in HTML duplicates dictionary content and must remain
-synchronized. Key parity is checked by `tests/verify.mjs`, but the renderer does
+The English fallback in HTML duplicates dictionary content and must remain
+synchronized. Key parity is checked by `tests/verify.test.js`, but the renderer does
 not supply a runtime fallback for a missing translation key. JavaScript is needed
-for Russian and English. Locale-specific shareable URLs, separate language search
+for Russian and Kazakh. Locale-specific shareable URLs, separate language search
 pages, and `hreflang` alternate pages are not implemented. Separate HTML pages
 would improve independent indexing and no-JavaScript language access, while
 requiring duplicated markup or a generation step.
@@ -277,7 +279,7 @@ sequenceDiagram
     participant Store as localStorage
 
     User->>Browser: Open portfolio
-    Browser->>DOM: Parse Kazakh markup and apply styles.css
+    Browser->>DOM: Parse English markup and apply styles.css
     Browser->>Dict: Execute first deferred script
     Dict-->>Browser: Expose window.portfolioTranslations
     Browser->>App: Execute second deferred script
@@ -286,7 +288,7 @@ sequenceDiagram
         Store-->>App: kk, ru, or en
     else Missing, invalid, or blocked storage
         Store-->>App: null, invalid value, or exception
-        Note over App: Keep default kk; catch read failure
+        Note over App: Keep default en; catch read failure
     end
     App->>Dict: Select validated locale strings
     App->>DOM: Update text, labels, metadata, lang, pressed state
@@ -373,10 +375,11 @@ documentation links to external sources are not runtime page dependencies.
 
 ## Verification and report limits
 
-This documentation change was checked against the inspected DOM structure,
+The architecture report was checked against the inspected DOM structure,
 selectors, locale keys, stylesheet breakpoint, and storage/control flow. The
 wireframes are inferred from CSS, not new pixel-perfect browser measurements.
 Mermaid sources were reviewed for participant/node consistency; no diagram
-renderer was executed for this documentation task. Runtime files are unchanged.
-See `docs/verification.md` for previously recorded local checks and remaining
-accessibility, content-review, performance, and deployment acceptance work.
+renderer was executed for the original documentation task. The subsequent
+verification-suite change updates the default locale to English. See
+`docs/verification.md` for automated checks, previously recorded local checks,
+and remaining accessibility, content-review, performance, and deployment work.

@@ -35,7 +35,7 @@
     if (announce) status.textContent = content.changed;
   }
 
-  let initialLocale = 'kk';
+  let initialLocale = 'en';
   try {
     const savedLocale = localStorage.getItem(storageKey);
     if (isSupported(savedLocale)) initialLocale = savedLocale;

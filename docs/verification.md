@@ -2,11 +2,70 @@
 
 ## Version under test
 
-This record belongs to the feature commit titled
-`feat: implement initial multilingual personal website MVP`. Its Git hash is
-reported after committing; `git log -1 --format='%h %s' -- docs/verification.md`
-identifies the recorded revision without embedding a self-referential hash.
+The initial MVP results below belong to the feature commit titled
+`feat: implement initial multilingual personal website MVP` (`c6a6198`).
+The later verification-suite audit is recorded in the next section. Historical
+MVP measurements describe that original implementation, not new browser runs.
 Local URL tested: http://127.0.0.1:8000/. No public deployment URL exists.
+
+## Automated acceptance audit — 2026-12-06
+
+Command: `node --test tests/verify.test.js`, Node.js v24.22.3. The suite uses only
+Node built-in modules and can run from any working directory. The old command,
+`node tests/verify.mjs`, delegates to the same suite for compatibility.
+
+### Findings and fixes
+
+The first run produced **10 passes and 4 failures**. All four failures relate to
+the old Kazakh default: fallback HTML was Kazakh, missing/invalid preference
+selected Kazakh, blocked storage selected Kazakh, and the switching test's first
+Kazakh click was already selected and therefore correctly produced no status
+announcement. There was no storage exception escaping the existing try/catch;
+the new English fallback requirement, rather than error catching, was unmet.
+
+The owner explicitly requested English for invalid or blocked storage, superseding
+the previous Kazakh-default acceptance criterion. Changed `initialLocale` to `en`
+and synchronized the HTML lang, default title/description/content/labels, and
+initial pressed language. Updated AGENTS.md FR-06/AC-04, README, architecture,
+and the old verification entry point to prevent contradictory defaults.
+No security exposures, translation defects, missing labels/landmarks, or missing
+focus CSS declarations were found by these automated checks. No unrelated
+accessibility markup changes were needed.
+
+After fixes: **14 tests pass, 0 fail**. Coverage includes:
+
+- Exact key parity against English, string type/nonempty checks, fatal UTF-8
+  decoding, replacement/lone-surrogate/common mojibake detection, Cyrillic text
+  in localized prose, and presence of Kazakh-specific letters. Negative fixtures
+  demonstrate rejection of missing/empty/undefined/corrupt translation values.
+- Semantic landmarks, one h1, labeled sections, a meaningful localized title,
+  synchronized default markup, image alternatives, unique IDs, valid ARIA
+  references, named native language buttons/group, skip target, no positive
+  tabindex, visible-focus CSS, live status, and reduced-motion declarations.
+- Recursive working-tree text scan, including ignored work/output files, for
+  common credential formats, secret assignments, private keys, credential URLs,
+  JWTs and plausible phone numbers. Unsafe new-tab links and executable link
+  schemes are checked in HTML files. Findings report only rule and location,
+  never secret values. Excludes .git metadata, symlinks and binary content.
+- Negative in-memory fixtures prove the scanners reject exposed credentials,
+  phones, unsafe new-tab links, missing alt text and missing language labels.
+- Missing/invalid/inherited-property locale names; blocked storage reads,
+  blocked global storage access, absent storage, write/quota failures; saved
+  valid locales, repeated switching, localized text/metadata/ARIA, persistence,
+  retained DOM/focus reference, and scroll-restoration calls.
+- Resolving local assets/anchors, deferred script order, locale-only storage,
+  no forms/tracking or unsafe translation rendering, source color contrast,
+  declared responsive breakpoint, and the uncompressed runtime size budget.
+
+These are source and simulated-DOM checks, not browser automation or proof of
+all AGENTS.md acceptance criteria. The lightweight HTML parser is tailored to
+this project's explicit markup. UTF-8 and mojibake checks cannot certify
+translation accuracy; heuristic security scans cannot guarantee the absence of
+all possible secrets or encoded personal data. Image description accuracy and decorative classification require human review;
+empty alt is allowed for decoration. Focus painting, layout, actual screen-reader
+behavior, and network behavior still require browser audits.
+Historical browser checks below were not rerun for this task. The release limits
+at the end of this document remain open.
 
 ## Passed local checks
 

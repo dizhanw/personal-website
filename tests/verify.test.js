@@ -1,0 +1,415 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { TextDecoder } = require('node:util');
+
+const root = path.resolve(__dirname, '..');
+const read = (file) => new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(path.join(root, file)));
+const html = read('index.html');
+const css = read('styles.css');
+const app = read('app.js');
+const sandbox = { window: {} };
+vm.runInNewContext(read('translations.js'), sandbox, { timeout: 1000 });
+const translations = sandbox.window.portfolioTranslations;
+const locales = ['en', 'ru', 'kk'];
+
+// A small source parser for this project's explicit, well-formed HTML, not a
+// browser or a complete implementation of HTML5 error recovery.
+function parseHTML(source) {
+  const document = { tag: '#document', attributes: {}, children: [] };
+  const stack = [document];
+  const voidTags = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+  const tokens = source.match(/<!--[\s\S]*?-->|<![^>]*>|<\/?[a-zA-Z][a-zA-Z0-9:-]*(?:"[^"]*"|'[^']*'|[^'">])*>|[^<]+/g) || [];
+  for (const token of tokens) {
+    if (/^<!/.test(token)) continue;
+    if (/^<\//.test(token)) {
+      const tag = token.match(/^<\/([^\s>]+)/)[1].toLowerCase();
+      assert.equal(stack.at(-1).tag, tag, `Unbalanced closing tag ${tag}`);
+      stack.pop();
+    } else if (token.startsWith('<')) {
+      const tag = token.match(/^<([^\s/>]+)/)[1].toLowerCase();
+      const attributes = {};
+      const raw = token.slice(tag.length + 1, token.endsWith('/>') ? -2 : -1);
+      for (const match of raw.matchAll(/([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g)) {
+        const name = match[1].toLowerCase();
+        assert.ok(!Object.hasOwn(attributes, name), `Duplicate ${name} attribute`);
+        attributes[name] = match[2] ?? match[3] ?? match[4] ?? '';
+      }
+      const node = { tag, attributes, children: [], parent: stack.at(-1) };
+      stack.at(-1).children.push(node);
+      if (!voidTags.has(tag) && !token.endsWith('/>')) stack.push(node);
+    } else {
+      stack.at(-1).children.push(token);
+    }
+  }
+  assert.equal(stack.length, 1, 'Unclosed HTML element');
+  const elements = [];
+  function visit(node) {
+    if (typeof node === 'string') return;
+    if (node !== document) elements.push(node);
+    node.children.forEach(visit);
+  }
+  visit(document);
+  return elements;
+}
+const elements = parseHTML(html);
+const tagged = (tag) => elements.filter((element) => element.tag === tag);
+const text = (node) => node.children.map((child) => typeof child === 'string' ? child : text(child)).join('');
+const decodeEntities = (value) => value.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_, entity) => {
+  if (/^#x/i.test(entity)) return String.fromCodePoint(parseInt(entity.slice(2), 16));
+  if (entity.startsWith('#')) return String.fromCodePoint(Number(entity.slice(1)));
+  return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[entity.toLowerCase()];
+});
+const brokenText = (value) => /\uFFFD|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|[ÐÑÃÂ][\u0080-\u00BF]|Р[џђЃѓ]|С[Ѓ‚Ђѓ]/u.test(value);
+
+function validateTranslations(dictionary) {
+  const expected = Object.keys(dictionary.en).sort();
+  assert.ok(expected.length > 0);
+  for (const locale of locales) {
+    assert.deepEqual(Object.keys(dictionary[locale]).sort(), expected, `${locale}: translation key parity`);
+    for (const key of expected) {
+      const value = dictionary[locale][key];
+      assert.equal(typeof value, 'string', `${locale}.${key}: expected string`);
+      assert.ok(value.trim(), `${locale}.${key}: empty text`);
+      assert.ok(!brokenText(value), `${locale}.${key}: corrupt Unicode or probable mojibake`);
+      if (locale !== 'en' && key !== 'stack') {
+        assert.match(value, /\p{Script=Cyrillic}/u, `${locale}.${key}: missing localized Cyrillic text`);
+      }
+    }
+  }
+  assert.match(Object.values(dictionary.kk).join(' '), /[ӘәҒғҚқҢңӨөҰұҮүІі]/u, 'Kazakh letters must survive decoding');
+}
+
+function accessibilityIssues(nodes) {
+  const issues = [];
+  const ids = new Map(nodes.filter((node) => node.attributes.id).map((node) => [node.attributes.id, node]));
+  for (const node of nodes) {
+    const a = node.attributes;
+    if (node.tag === 'img' && !Object.hasOwn(a, 'alt')) issues.push('image missing alt');
+    // Empty alt is permitted for decoration; a source scan cannot decide
+    // whether an image is actually decorative or its description is accurate.
+    if (node.tag === 'img' && a.alt && !a.alt.trim()) issues.push('image alt contains only whitespace');
+    if (node.tag === 'button' && Object.hasOwn(a, 'data-language')) {
+      if (!a['aria-label']?.trim()) issues.push('language button missing accessible name');
+      if (a.type !== 'button' || !locales.includes(a.lang) || !['true', 'false'].includes(a['aria-pressed'])) {
+        issues.push('language button semantics missing');
+      }
+    }
+    for (const attribute of ['aria-labelledby', 'aria-describedby']) {
+      for (const id of (a[attribute] || '').split(/\s+/).filter(Boolean)) {
+        if (!ids.has(id)) issues.push(`unresolved ${attribute}`);
+      }
+    }
+    if (Object.hasOwn(a, 'tabindex') && Number(a.tabindex) > 0) issues.push('positive tabindex');
+  }
+  return issues;
+}
+
+function securityIssues(source, filename) {
+  const issues = [];
+  const rules = [
+    ['private key', /-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----/],
+    ['GitHub credential', /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/],
+    ['API credential', /\b(?:AIza[A-Za-z0-9_-]{30,}|AKIA[A-Z0-9]{16}|sk-(?:proj-)?[A-Za-z0-9_-]{20,})\b/],
+    ['credential assignment', /["']?\b(?:api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret|password|secret)["']?\s*[:=]\s*["'][^"'\r\n]{8,}["']/i],
+    ['JWT credential', /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/],
+    ['credential in URL', /https?:\/\/[^\s/:@]+:[^\s/@]+@/i],
+  ];
+  source.split(/\r?\n/).forEach((line, index) => {
+    for (const [rule, pattern] of rules) {
+      if (pattern.test(line)) issues.push(`${filename}:${index + 1}: ${rule} (value redacted)`);
+    }
+    for (const match of line.matchAll(/(?<![\w])\+?\d[\d ().-]{7,}\d(?![\w])/g)) {
+      const digits = match[0].replace(/\D/g, '');
+      // Dates and small measurements are not telephone numbers. This remains
+      // heuristic: spelling out a phone number can evade a source scan.
+      if (digits.length >= 10 && digits.length <= 15 && !/^\d{4}-\d{2}-\d{2}$/.test(match[0])) {
+        issues.push(`${filename}:${index + 1}: possible phone number (value redacted)`);
+      }
+    }
+  });
+  return issues;
+}
+
+function blankLinkIssues(source) {
+  const issues = [];
+  for (const node of parseHTML(source)) {
+    if (node.tag !== 'a') continue;
+    const attributes = node.attributes;
+    const href = decodeEntities(attributes.href || '').trim();
+    if (/^(?:javascript|vbscript):/i.test(href)) issues.push('executable link URL');
+    if (attributes.target?.toLowerCase() === '_blank') {
+      const rel = new Set((attributes.rel || '').toLowerCase().split(/\s+/));
+      if (!rel.has('noopener') || !rel.has('noreferrer')) issues.push('unsafe new-tab link');
+    }
+  }
+  return issues;
+}
+
+function allFiles(directory = root) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    // .git contains object databases and credential-related metadata, not
+    // deployable source. Do not follow symlinks outside this repository.
+    if (entry.name === '.git' || entry.isSymbolicLink()) return [];
+    const filename = path.join(directory, entry.name);
+    return entry.isDirectory() ? allFiles(filename) : [filename];
+  });
+}
+
+// Execute the actual controller with a deliberately minimal DOM adapter. This
+// verifies logic and event wiring; it cannot measure browser layout or focus paint.
+function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked = false, missingStorage = false } = {}) {
+  function element(node) {
+    const attributes = { ...node.attributes };
+    return {
+      attributes,
+      dataset: Object.fromEntries(Object.entries(attributes).filter(([key]) => key.startsWith('data-')).map(([key, value]) => [key.slice(5).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), value])),
+      textContent: text(node),
+      disabled: Object.hasOwn(attributes, 'disabled'),
+      setAttribute(name, value) { attributes[name] = String(value); },
+      addEventListener(name, callback) { this[name] = callback; },
+    };
+  }
+  const nodes = elements.map(element);
+  const find = (key) => nodes.filter((node) => Object.hasOwn(node.attributes, key));
+  const buttons = find('data-language');
+  const content = find('data-i18n');
+  const labels = find('data-i18n-label');
+  const status = nodes.find((node) => node.attributes.id === 'language-status');
+  const meta = nodes.find((node) => node.attributes.name === 'description');
+  const rootNode = nodes[elements.findIndex((node) => node.tag === 'html')];
+  const classes = new Set();
+  rootNode.classList = { add(name) { classes.add(name); }, remove(name) { classes.delete(name); } };
+  rootNode.lang = rootNode.attributes.lang;
+  rootNode.offsetHeight = 100;
+  const store = new Map(saved === undefined ? [] : [['portfolio.language', saved]]);
+  const operations = [];
+  const storage = {
+    getItem(key) { operations.push(['read', key]); if (readBlocked) throw new Error('Storage access blocked'); return store.get(key) ?? null; },
+    setItem(key, value) { operations.push(['write', key]); if (writeBlocked) throw new Error('Storage quota denied'); store.set(key, value); },
+  };
+  const document = {
+    documentElement: rootNode,
+    title: text(tagged('title')[0]),
+    activeElement: buttons[0],
+    querySelectorAll(selector) {
+      const values = { '[data-language]': buttons, '[data-i18n]': content, '[data-i18n-label]': labels };
+      assert.ok(Object.hasOwn(values, selector), `Unexpected selector: ${selector}`);
+      return values[selector];
+    },
+    querySelector(selector) { assert.equal(selector, 'meta[name="description"]'); return meta; },
+    getElementById(id) { assert.equal(id, 'language-status'); return status; },
+  };
+  const scrolls = [];
+  const window = { portfolioTranslations: translations, scrollX: 0, scrollY: 240, scrollTo(position) { scrolls.push(position); } };
+  const context = { window, document };
+  if (accessBlocked) Object.defineProperty(context, 'localStorage', { get() { throw new Error('Storage getter denied'); } });
+  else if (!missingStorage) context.localStorage = storage;
+  vm.runInNewContext(app, context, { timeout: 1000 });
+  return { document, rootNode, buttons, content, labels, status, store, operations, scrolls, classes, meta };
+}
+
+function assertLanguage(state, locale) {
+  assert.equal(state.rootNode.lang, locale);
+  assert.equal(state.document.title, translations[locale].title);
+  assert.equal(state.meta.content, translations[locale].description);
+  for (const node of state.content) assert.equal(node.textContent, translations[locale][node.dataset.i18n]);
+  for (const node of state.labels) assert.equal(node.attributes['aria-label'], translations[locale][node.dataset.i18nLabel]);
+  assert.equal(state.buttons.filter((button) => button.attributes['aria-pressed'] === 'true').length, 1);
+  assert.equal(state.buttons.find((button) => button.dataset.language === locale).attributes['aria-pressed'], 'true');
+}
+
+test('FR-04 / NFR-06: English keys exist in all locales with intact Unicode and nonempty strings', () => {
+  validateTranslations(translations);
+  for (const node of elements) {
+    for (const attribute of ['data-i18n', 'data-i18n-label']) {
+      if (node.attributes[attribute]) assert.ok(Object.hasOwn(translations.en, node.attributes[attribute]));
+    }
+  }
+});
+
+test('Translation validator rejects missing, empty, undefined and corrupt values', () => {
+  const key = 'heading';
+  for (const bad of ['', undefined, '\uFFFD', '\u00D0\u009F', '\uD800']) {
+    const copy = JSON.parse(JSON.stringify(translations));
+    copy.kk[key] = bad;
+    assert.throws(() => validateTranslations(copy));
+  }
+  const copy = JSON.parse(JSON.stringify(translations));
+  delete copy.ru[key];
+  assert.throws(() => validateTranslations(copy));
+  assert.throws(() => new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from([0xc3, 0x28])));
+});
+
+test('AC-01 / NFR-02: landmarks, headings, metadata, English fallback and synchronized content', () => {
+  for (const tag of ['html', 'head', 'body', 'header', 'nav', 'main', 'footer', 'title']) assert.equal(tagged(tag).length, 1, tag);
+  assert.equal(tagged('h1').length, 1);
+  assert.equal(tagged('section').length, 3);
+  assert.equal(tagged('html')[0].attributes.lang, 'en');
+  const title = text(tagged('title')[0]).trim();
+  assert.ok(title.length >= 15 && /KBTU|ҚБТУ|КБТУ/.test(title), 'Meaningful role-specific title');
+  assert.equal(title, translations.en.title);
+  assert.ok(tagged('meta').some((node) => node.attributes.charset?.toLowerCase() === 'utf-8'));
+  const ids = elements.filter((node) => node.attributes.id).map((node) => node.attributes.id);
+  assert.equal(ids.length, new Set(ids).size);
+  assert.deepEqual(accessibilityIssues(elements), []);
+  for (const node of elements.filter((node) => node.attributes['data-i18n'])) {
+    assert.equal(decodeEntities(text(node)), translations.en[node.attributes['data-i18n']], 'Default text must match dictionary');
+  }
+  for (const section of tagged('section')) assert.ok(section.attributes['aria-labelledby']);
+});
+
+test('AC-05: native language controls, named group, skip target and declared keyboard focus', () => {
+  const controls = tagged('button').filter((node) => node.attributes['data-language']);
+  assert.deepEqual(controls.map((node) => node.attributes['data-language']).sort(), ['en', 'kk', 'ru']);
+  const group = elements.find((node) => node.attributes.role === 'group');
+  assert.ok(group.attributes['aria-label']?.trim());
+  assert.ok(controls.every((button) => button.parent === group));
+  assert.ok(tagged('nav')[0].attributes['aria-label']?.trim());
+  const skip = tagged('a').find((node) => node.attributes.class === 'skip-link');
+  assert.equal(skip.attributes.href, '#main');
+  assert.equal(tagged('main')[0].attributes.tabindex, '-1');
+  assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*[3-9]px\s+solid/s);
+  assert.match(css, /\.skip-link:focus\s*\{[^}]*transform:\s*translateY\(0\)/s);
+  assert.ok(!/outline\s*:\s*(?:none|0)\s*[;}]/.test(css), 'No blanket focus suppression');
+  const live = elements.find((node) => node.attributes.id === 'language-status');
+  assert.equal(live.attributes.role, 'status');
+  assert.equal(live.attributes['aria-live'], 'polite');
+});
+
+test('Accessibility and link scanners catch deliberately unsafe in-memory fixtures', () => {
+  assert.ok(accessibilityIssues(parseHTML('<img src="x.png">')).length);
+  assert.ok(accessibilityIssues(parseHTML('<button data-language="en" type="button"></button>')).length);
+  assert.deepEqual(accessibilityIssues(parseHTML('<img src="x.png" alt="">')), []);
+  for (const rel of ['', 'noopener', 'noreferrer']) {
+    assert.ok(blankLinkIssues(`<a target='_blank' rel='${rel}' href='https://example.com'>Link</a>`).length);
+  }
+  assert.deepEqual(blankLinkIssues('<a rel="noreferrer noopener" target="_blank" href="https://example.com">Link</a>'), []);
+});
+
+test('NFR-03 / NFR-04: scan all working-tree text files for secrets, phones and unsafe blank links', (t) => {
+  const issues = [];
+  let scanned = 0;
+  for (const filename of allFiles()) {
+    const relative = path.relative(root, filename);
+    const bytes = fs.readFileSync(filename);
+    if (bytes.includes(0)) continue; // Binary artifacts are not text source.
+    let source;
+    try { source = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch { issues.push(`${relative}: invalid UTF-8 text`); continue; }
+    scanned++;
+    issues.push(...securityIssues(source, relative));
+    if (/\.html?$/i.test(filename)) issues.push(...blankLinkIssues(source).map((issue) => `${relative}: ${issue}`));
+  }
+  t.diagnostic(`Scanned ${scanned} text files, including ignored workspace files; excluded .git metadata, symlinks and binary files.`);
+  assert.deepEqual(issues, [], 'Potential security/privacy exposures; values are intentionally redacted');
+});
+
+test('Secret and phone scanner detects synthetic exposures without printing their values', () => {
+  const samples = [
+    ['api', 'key'].join('_') + ' = ' + JSON.stringify('x'.repeat(32)),
+    ['gh', 'p_'].join('') + 'a'.repeat(36),
+    ['-----BEGIN ', 'PRIVATE KEY-----'].join(''),
+    ['+', '7', '701', '234', '5678'].join(''),
+    ['https://user', ':', 'pass', '@example.com'].join(''),
+  ];
+  for (const sample of samples) assert.ok(securityIssues(sample, 'synthetic').length);
+  assert.deepEqual(securityIssues('2026-12-06; 375px; 500 KB; TSIS #01', 'synthetic'), []);
+});
+
+test('NFR-03 / NFR-04: safe rendering, no tracking, and only locale persistence', () => {
+  assert.ok(!/\.innerHTML\s*=|\beval\s*\(|document\.cookie\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon\s*\(/.test(app));
+  assert.equal(tagged('form').length, 0);
+  for (const node of elements) {
+    assert.ok(Object.keys(node.attributes).every((key) => !/^on/i.test(key)), 'No inline event handlers');
+  }
+  const scripts = tagged('script');
+  assert.deepEqual(scripts.map((node) => node.attributes.src), ['translations.js', 'app.js']);
+  assert.ok(scripts.every((node) => Object.hasOwn(node.attributes, 'defer')));
+  assert.deepEqual(blankLinkIssues(html), []);
+  const state = boot();
+  for (const button of state.buttons) button.click();
+  assert.ok(state.operations.every(([, key]) => key === 'portfolio.language'));
+  assert.equal(state.store.size, 1);
+  for (const locale of locales) assert.ok(translations[locale].privacy.trim());
+});
+
+test('AC-04: missing or invalid saved locale falls back to English', () => {
+  for (const saved of [undefined, '', 'invalid', 'en-US', 'EN', '__proto__', 'constructor', 'toString']) assertLanguage(boot({ saved }), 'en');
+});
+
+test('AC-04: blocked reads, denied storage getter, or absent storage fall back to English', () => {
+  for (const options of [{ readBlocked: true }, { accessBlocked: true }, { missingStorage: true }]) {
+    const state = boot(options);
+    assertLanguage(state, 'en');
+    for (const button of state.buttons) {
+      assert.equal(button.disabled, false);
+      assert.doesNotThrow(() => button.click());
+      assertLanguage(state, button.dataset.language);
+    }
+  }
+});
+
+test('AC-04: valid saved locales survive initialization and writes denied after load do not break switching', () => {
+  for (const saved of locales) {
+    const state = boot({ saved, writeBlocked: true });
+    assertLanguage(state, saved);
+    for (const button of state.buttons) {
+      assert.doesNotThrow(() => button.click());
+      assertLanguage(state, button.dataset.language);
+      assert.equal(state.store.get('portfolio.language'), saved);
+    }
+  }
+});
+
+test('FR-05 / FR-06: switching updates content, metadata and state, persists, and retains existing focus', () => {
+  const state = boot();
+  for (const button of state.buttons) {
+    state.document.activeElement = button;
+    button.click();
+    assertLanguage(state, button.dataset.language);
+    assert.equal(state.document.activeElement, button);
+    assert.equal(state.store.get('portfolio.language'), button.dataset.language);
+    assert.equal(state.classes.size, 0);
+    assert.equal(state.status.textContent, translations[button.dataset.language].changed);
+    const scroll = state.scrolls.at(-1);
+    assert.equal(scroll.left, 0);
+    assert.equal(scroll.top, 240);
+    assert.equal(scroll.behavior, 'instant');
+    assertLanguage(boot({ saved: state.store.get('portfolio.language') }), button.dataset.language);
+  }
+});
+
+test('FR-07: anchors and relative assets resolve without invented destinations', () => {
+  const ids = new Set(elements.map((node) => node.attributes.id).filter(Boolean));
+  for (const node of elements) {
+    for (const attribute of ['href', 'src']) {
+      if (!Object.hasOwn(node.attributes, attribute)) continue;
+      const value = node.attributes[attribute];
+      assert.ok(value.trim());
+      if (value.startsWith('#')) assert.ok(ids.has(value.slice(1)), 'Anchor must resolve');
+      else if (!value.startsWith('data:')) {
+        assert.ok(!/^(?:https?:)?\/\//i.test(value), 'MVP has no external assets or contact links');
+        assert.ok(fs.existsSync(path.join(root, value)), 'Local asset must exist');
+      }
+    }
+  }
+});
+
+test('NFR-01 / NFR-02 / NFR-05: declared responsive/motion rules, contrast and transfer budget', () => {
+  assert.match(css, /@media\s*\(min-width:\s*42rem\)/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*scroll-behavior:\s*auto[\s\S]*animation:\s*none/);
+  const colors = Object.fromEntries([...css.matchAll(/--([\w-]+):\s*#([\da-f]{6})/gi)].map((match) => [match[1], match[2]]));
+  function luminance(hex) {
+    return hex.match(/../g).map((part) => parseInt(part, 16) / 255)
+      .map((channel) => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
+      .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+  }
+  for (const key of ['ink', 'muted', 'accent']) assert.ok((luminance(colors.paper) + 0.05) / (luminance(colors[key]) + 0.05) >= 4.5, `${key} text contrast`);
+  const bytes = ['index.html', 'styles.css', 'app.js', 'translations.js'].reduce((sum, file) => sum + fs.statSync(path.join(root, file)).size, 0);
+  assert.ok(bytes <= 500000, 'Uncompressed runtime already below compressed transfer budget');
+});
