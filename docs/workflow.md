@@ -46,3 +46,14 @@ because no verified entries or dates exist. FR-08/AC-06: deployment deferred.
 NFR-01–NFR-06: addressed through responsive CSS, semantic HTML, contrast, data
 minimization, safe text rendering, a small runtime, and verification records.
 Full release conformance is not claimed; see verification.md.
+
+## Architecture report — 2026-12-06
+
+Owner requested `docs/ARCHITECTURE.md` covering the implemented sitemap, desktop
+1280px/mobile 375px wireframes, rendering/i18n/storage, two design decisions with
+trade-offs, and editable sequence/component diagrams. Inspected the four runtime
+files at `bfe02c9`; documented actual behavior and pending scope rather than
+adding features. Maps to NFR-06 and explains FR-01, FR-03–FR-07. Reviewed document
+anchors, code references, Mermaid participants/nodes, and whitespace; no runtime
+changes or new browser acceptance claims. Commit and push this report to
+`origin main` per the standing instruction.
