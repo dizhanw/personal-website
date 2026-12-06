@@ -4,6 +4,17 @@
   const translations = window.portfolioTranslations;
   const storageKey = 'portfolio.language';
   const root = document.documentElement;
+  const themeButton = document.querySelector('[data-theme-toggle]');
+  const themeLabel = document.querySelector('[data-theme-label]');
+  const themeStorageKey = 'portfolio.theme';
+  let currentTheme = 'dark';
+  try {
+    const savedTheme = localStorage.getItem(themeStorageKey);
+    if (savedTheme === 'light' || savedTheme === 'dark') currentTheme = savedTheme;
+  } catch {
+    // Theme switching remains available without storage access.
+  }
+  root.dataset.theme = currentTheme;
   const buttons = document.querySelectorAll('[data-language]');
   const status = document.getElementById('language-status');
   const textNodes = document.querySelectorAll('[data-i18n]');
@@ -29,6 +40,15 @@
   let currentLocale;
   let minesweeperUI;
   let movieTour;
+
+  function renderThemeLabel() {
+    if (!themeLabel) return;
+    const key = currentTheme === 'dark' ? 'themeToLight' : 'themeToDark';
+    const value = translations[currentLocale || 'en'][key];
+    const localized = typeof value === 'string' && value.trim();
+    themeLabel.textContent = localized ? value : translations.en[key];
+    themeLabel.lang = localized ? (currentLocale || 'en') : 'en';
+  }
 
   function mountMovieTour(host) {
     const slides = Array.from(host.querySelectorAll('[data-movie-slide]'));
@@ -163,6 +183,7 @@
       sportsToggle.lang = contentLanguages[sportsPaused ? 'resumeSports' : 'pauseSports'];
     }
     currentLocale = locale;
+    renderThemeLabel();
     if (minesweeperUI) minesweeperUI.refreshLanguage();
     if (movieTour) movieTour.refreshLanguage();
     // Geometry reads flush layout. Retain the section's offset from the current
@@ -250,6 +271,19 @@
   root.classList.add('single-view');
   syncView();
   applyLanguage(initialLocale);
+  if (themeButton) {
+    themeButton.disabled = false;
+    themeButton.addEventListener('click', () => {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = currentTheme;
+      renderThemeLabel();
+      try {
+        localStorage.setItem(themeStorageKey, currentTheme);
+      } catch {
+        // Applying a theme does not depend on saving the preference.
+      }
+    });
+  }
   const movieHost = document.querySelector('[data-movie-tour]');
   if (movieHost) {
     movieTour = mountMovieTour(movieHost);

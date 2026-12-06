@@ -21,7 +21,7 @@ window.portfolioTranslations = {
     "skillsTitle": "Практикалық дағдылар",
     "footer": "Дижан Маширов · Жеке портфолио · TSIS #01",
     "privacyTitle": "Құпиялық",
-    "privacy": "Қолданба бақылау cookie файлдарын немесе аналитиканы пайдаланбайды және осы браузерде тек таңдаған тіліңізді сақтайды. InfinityFree хостингі браузерді тексеру үшін міндетті техникалық __test cookie файлын пайдаланады және қауіпсіздік пен өнімділікті бақылау үшін IP мекенжайлары, сұралған URL мекенжайлары және браузер мен құрылғы туралы мәліметтер бар серверге кіру журналдарын сақтауы мүмкін.",
+    "privacy": "Қолданба бақылау cookie файлдарын немесе аналитиканы пайдаланбайды және осы браузерде тек таңдаған тіліңіз бен тақырыбыңызды сақтайды. InfinityFree хостингі браузерді тексеру үшін міндетті техникалық __test cookie файлын пайдаланады және қауіпсіздік пен өнімділікті бақылау үшін IP мекенжайлары, сұралған URL мекенжайлары және браузер мен құрылғы туралы мәліметтер бар серверге кіру журналдарын сақтауы мүмкін.",
     "top": "Профильге оралу",
     "changed": "Тіл қазақ тіліне ауыстырылды.",
     "name": "Дижан Маширов",
@@ -122,7 +122,7 @@ window.portfolioTranslations = {
     "fieldStatus": "Мәртебе",
     "fieldLocation": "Қала",
     "fieldFocus": "Бағыт",
-    "profileStatus": "ҚБТУ студенті",
+    "profileStatus": "Тағылымдама ұсыныстарына ашықпын",
     "profileLocation": "Алматы, Қазақстан",
     "profileFocus": "Software Engineering мен AI Engineering арасында таңдаудамын",
     "ctaViewProjects": "Жобаларды қарау",
@@ -189,7 +189,10 @@ window.portfolioTranslations = {
     "movieSlide4Title": "Пікірлер мен таңдаулылар",
     "movieSlide4Text": "Баға мен түсініктеме қалдыруға арналған пікір пішінінің және таңдаулы фильмдер тізімінің скриншоттары.",
     "movieSlide5Title": "Нәтижелер мен қорытындылар",
-    "movieSlide5Text": "Жоба нәтижелері: клиенттік және серверлік бөліктерді бөлу, JWT арқылы аутентификация, рөлдерге негізделген қолжетімділік және Postman ішіндегі API құжаттамасы."
+    "movieSlide5Text": "Жоба нәтижелері: клиенттік және серверлік бөліктерді бөлу, JWT арқылы аутентификация, рөлдерге негізделген қолжетімділік және Postman ішіндегі API құжаттамасы.",
+    "themeToLight": "Ашық тақырып",
+    "themeToDark": "Қараңғы тақырып",
+    "internshipAvailability": "Тағылымдамадан өтуге дайынмын және ұсыныстарға ашықпын."
   },
   "ru": {
     "title": "Дижан Маширов · Программная инженерия · КБТУ",
@@ -212,7 +215,7 @@ window.portfolioTranslations = {
     "skillsTitle": "Навыки на практике",
     "footer": "Дижан Маширов · Личное портфолио · TSIS #01",
     "privacyTitle": "Конфиденциальность",
-    "privacy": "Приложение не использует отслеживающие файлы cookie или аналитику и сохраняет в этом браузере только выбранный язык. Хостинг InfinityFree использует обязательный технический файл cookie __test для проверки браузера и может хранить журналы доступа с IP-адресами, запрошенными URL и сведениями о браузере и устройстве для контроля безопасности и производительности.",
+    "privacy": "Приложение не использует отслеживающие файлы cookie или аналитику и сохраняет в этом браузере только выбранные язык и тему. Хостинг InfinityFree использует обязательный технический файл cookie __test для проверки браузера и может хранить журналы доступа с IP-адресами, запрошенными URL и сведениями о браузере и устройстве для контроля безопасности и производительности.",
     "top": "Вернуться к профилю",
     "changed": "Язык изменён на русский.",
     "name": "Дижан Маширов",
@@ -313,7 +316,7 @@ window.portfolioTranslations = {
     "fieldStatus": "Статус",
     "fieldLocation": "Город",
     "fieldFocus": "Направление",
-    "profileStatus": "Студент КБТУ",
+    "profileStatus": "Открыт к стажировкам",
     "profileLocation": "Алматы, Казахстан",
     "profileFocus": "Выбираю между Software Engineering и AI Engineering",
     "ctaViewProjects": "Смотреть проекты",
@@ -380,7 +383,10 @@ window.portfolioTranslations = {
     "movieSlide4Title": "Отзывы и избранное",
     "movieSlide4Text": "Скриншоты формы отзыва с оценкой и комментарием и списка избранных фильмов.",
     "movieSlide5Title": "Результаты и выводы",
-    "movieSlide5Text": "Результаты проекта: разделение клиентской и серверной частей, JWT-аутентификация, доступ на основе ролей и документация API в Postman."
+    "movieSlide5Text": "Результаты проекта: разделение клиентской и серверной частей, JWT-аутентификация, доступ на основе ролей и документация API в Postman.",
+    "themeToLight": "Светлая тема",
+    "themeToDark": "Тёмная тема",
+    "internshipAvailability": "Готов и открыт к стажировкам."
   },
   "en": {
     "title": "Dizhan Mashirov · Software Engineering · KBTU",
@@ -403,7 +409,7 @@ window.portfolioTranslations = {
     "skillsTitle": "Skills in practice",
     "footer": "Dizhan Mashirov · Personal portfolio · TSIS #01",
     "privacyTitle": "Privacy",
-    "privacy": "The application uses no tracking cookies or analytics and stores only your language preference in this browser. InfinityFree hosting uses the mandatory technical __test cookie for browser verification and may keep server access logs containing IP addresses, requested URLs, and user-agent information for security and performance monitoring.",
+    "privacy": "The application uses no tracking cookies or analytics and stores only your language and theme preferences in this browser. InfinityFree hosting uses the mandatory technical __test cookie for browser verification and may keep server access logs containing IP addresses, requested URLs, and user-agent information for security and performance monitoring.",
     "top": "Back to profile",
     "changed": "Language changed to English.",
     "name": "Dizhan Mashirov",
@@ -504,7 +510,7 @@ window.portfolioTranslations = {
     "fieldStatus": "Status",
     "fieldLocation": "Location",
     "fieldFocus": "Focus",
-    "profileStatus": "KBTU student",
+    "profileStatus": "Open to internships",
     "profileLocation": "Almaty, Kazakhstan",
     "profileFocus": "Exploring Software & AI Engineering",
     "ctaViewProjects": "View projects",
@@ -571,6 +577,9 @@ window.portfolioTranslations = {
     "movieSlide4Title": "Reviews and favorites",
     "movieSlide4Text": "Screenshots of the review form with a rating and comment, and the favorite movies list.",
     "movieSlide5Title": "Results and takeaways",
-    "movieSlide5Text": "The results slide highlights frontend/backend separation, JWT authentication, role-based access and Postman API documentation."
+    "movieSlide5Text": "The results slide highlights frontend/backend separation, JWT authentication, role-based access and Postman API documentation.",
+    "themeToLight": "Light theme",
+    "themeToDark": "Dark theme",
+    "internshipAvailability": "I am ready and open to internship opportunities."
   }
 };

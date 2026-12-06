@@ -162,7 +162,7 @@ function allFiles(directory = root) {
 
 // Execute the actual controller with a deliberately minimal DOM adapter. This
 // verifies logic and event wiring; it cannot measure browser layout or focus paint.
-function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked = false, missingStorage = false, dictionary = translations, layout = {}, hash = '', initialScroll = 240, reducedMotion = false, movie = false } = {}) {
+function boot({ saved, savedTheme, readBlocked = false, writeBlocked = false, accessBlocked = false, missingStorage = false, dictionary = translations, layout = {}, hash = '', initialScroll = 240, reducedMotion = false, movie = false } = {}) {
   function element(node) {
     const attributes = { ...node.attributes };
     return {
@@ -226,6 +226,7 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
   rootNode.lang = rootNode.attributes.lang;
   rootNode.offsetHeight = 100;
   const store = new Map(saved === undefined ? [] : [['portfolio.language', saved]]);
+  if (savedTheme !== undefined) store.set('portfolio.theme', savedTheme);
   const operations = [];
   const storage = {
     getItem(key) { operations.push(['read', key]); if (readBlocked) throw new Error('Storage access blocked'); return store.get(key) ?? null; },
@@ -244,7 +245,7 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
       assert.ok(Object.hasOwn(values, selector), `Unexpected selector: ${selector}`);
       return values[selector];
     },
-    querySelector(selector) { queries.push(selector); if (selector === '[data-movie-tour]') return movie ? find('data-movie-tour')[0] : null; if (selector === '[data-minesweeper]') return null; if (selector === '[data-sports-toggle]') return sportsToggle; if (selector === 'header') return header; assert.equal(selector, 'meta[property="og:locale"]'); return ogLocale; },
+    querySelector(selector) { queries.push(selector); if (selector === '[data-theme-toggle]') return find('data-theme-toggle')[0]; if (selector === '[data-theme-label]') return find('data-theme-label')[0]; if (selector === '[data-movie-tour]') return movie ? find('data-movie-tour')[0] : null; if (selector === '[data-minesweeper]') return null; if (selector === '[data-sports-toggle]') return sportsToggle; if (selector === 'header') return header; assert.equal(selector, 'meta[property="og:locale"]'); return ogLocale; },
     getElementById(id) { assert.equal(id, 'language-status'); return status; },
   };
   const scrolls = [];
@@ -389,7 +390,7 @@ test('Secret and phone scanner detects synthetic exposures without printing thei
   assert.deepEqual(securityIssues('2026-12-06; 375px; 500 KB; TSIS #01', 'synthetic'), []);
 });
 
-test('NFR-03 / NFR-04: safe rendering, no tracking, and only locale persistence', () => {
+test('NFR-03 / NFR-04: safe rendering, no tracking, and only language/theme preference persistence', () => {
   assert.ok(!/\.innerHTML\s*=|\beval\s*\(|document\.cookie\s*=|fetch\s*\(|XMLHttpRequest|sendBeacon\s*\(/.test(app));
   assert.equal(tagged('form').length, 0);
   for (const node of elements) {
@@ -401,7 +402,7 @@ test('NFR-03 / NFR-04: safe rendering, no tracking, and only locale persistence'
   assert.deepEqual(blankLinkIssues(html), []);
   const state = boot();
   for (const button of state.buttons) button.click();
-  assert.ok(state.operations.every(([, key]) => key === 'portfolio.language'));
+  assert.ok(state.operations.every(([, key]) => ['portfolio.language', 'portfolio.theme'].includes(key)));
   assert.equal(state.store.size, 1);
   for (const locale of locales) assert.ok(translations[locale].privacy.trim());
 });
@@ -667,7 +668,7 @@ test('View navigation: contextual links show one screen, move focus and preserve
 });
 
 test('Developer theme: dark surfaces, truthful profile, localized CTAs and unchanged CSP', () => {
-  assert.ok(tagged('meta').some((node) => node.attributes.name === 'color-scheme' && node.attributes.content === 'dark'));
+  assert.ok(tagged('meta').some((node) => node.attributes.name === 'color-scheme' && node.attributes.content === 'dark light'));
   for (const color of ['#0b0f17','#111827','#1f2937','#e5e7eb','#38bdf8','#10b981']) assert.ok(css.toLowerCase().includes(color));
   assert.match(css, /--mono:[^;]*ui-monospace[^;]*Menlo[^;]*Consolas/);
   assert.match(css, /radial-gradient/);
@@ -1004,4 +1005,80 @@ test('Movie Catalog tour: navigation, playback, language switching and backgroun
   const deepLink = boot({movie:true,hash:'#movie-catalog'});
   assert.equal(deepLink.rootNode.dataset.activeView, 'movie-catalog');
   assert.equal(deepLink.timers.size, 1);
+});
+
+test('Theme preference: restore, toggle, translate and preserve current view without extra storage', () => {
+  for (const savedTheme of ['dark', 'light']) {
+    for (const locale of locales) {
+      const state = boot({saved:locale,savedTheme,hash:'#projects'});
+      const button = state.nodes.find((node) => Object.hasOwn(node.attributes, 'data-theme-toggle'));
+      const label = state.nodes.find((node) => Object.hasOwn(node.attributes, 'data-theme-label'));
+      assert.equal(state.rootNode.dataset.theme, savedTheme);
+      assert.equal(label.textContent, translations[locale][savedTheme === 'dark' ? 'themeToLight' : 'themeToDark']);
+      assert.equal(button.disabled, false);
+      state.document.activeElement = button;
+      state.window.scrollY = 180;
+      button.click();
+      const changed = savedTheme === 'dark' ? 'light' : 'dark';
+      assert.equal(state.rootNode.dataset.theme, changed);
+      assert.equal(state.store.get('portfolio.theme'), changed);
+      assert.equal(state.store.get('portfolio.language'), locale);
+      assert.equal(state.document.activeElement, button);
+      assert.equal(state.window.scrollY, 180);
+      assert.equal(state.rootNode.dataset.activeView, 'projects');
+      for (const language of state.buttons) {
+        language.click();
+        assert.equal(state.rootNode.dataset.theme, changed);
+        assert.equal(label.textContent, translations[language.dataset.language][changed === 'dark' ? 'themeToLight' : 'themeToDark']);
+      }
+      assert.equal(boot({savedTheme:state.store.get('portfolio.theme')}).rootNode.dataset.theme, changed);
+      assert.ok(state.operations.every(([, key]) => ['portfolio.theme','portfolio.language'].includes(key)));
+    }
+  }
+});
+
+test('Theme preference: invalid codes and blocked storage retain a usable theme switch', () => {
+  for (const savedTheme of [undefined,'','LIGHT','invalid','__proto__','constructor']) assert.equal(boot({savedTheme}).rootNode.dataset.theme, 'dark');
+  for (const options of [{readBlocked:true},{writeBlocked:true},{accessBlocked:true},{missingStorage:true}]) {
+    const state = boot(options);
+    const button = state.nodes.find((node) => Object.hasOwn(node.attributes, 'data-theme-toggle'));
+    assert.doesNotThrow(() => button.click());
+    assert.equal(state.rootNode.dataset.theme, 'light');
+    assert.doesNotThrow(() => button.click());
+    assert.equal(state.rootNode.dataset.theme, 'dark');
+  }
+});
+
+test('Theme palettes: AA text, controls, buttons and Minesweeper indicators in both modes', () => {
+  const variables = (block) => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*#([\da-f]{6});/gi)].map((match) => [match[1], match[2]]));
+  const dark = variables(css.match(/:root\s*\{([^}]+)\}/)[1]);
+  const light = {...dark,...variables(css.match(/:root\[data-theme="light"\]\s*\{([^}]+)\}/)[1])};
+  const luminance = (hex) => hex.match(/../g).map((part) => parseInt(part,16)/255).map((channel) => channel<=.04045 ? channel/12.92 : ((channel+.055)/1.055)**2.4).reduce((sum,channel,index)=>sum+channel*[.2126,.7152,.0722][index],0);
+  const ratio = (a,b) => (Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
+  for (const [name, colors] of Object.entries({dark,light})) {
+    for (const background of ['paper','surface']) {
+      for (const text of ['ink','soft','muted','accent','success','game-danger']) assert.ok(ratio(colors[text],colors[background])>=4.5, `${name}: ${text} on ${background}`);
+      assert.ok(ratio(colors['control-border'],colors[background])>=3, `${name}: control border`);
+    }
+    for (const background of ['accent','accent-hover']) assert.ok(ratio(colors['primary-ink'],colors[background])>=4.5, `${name}: primary button on ${background}`);
+    assert.ok(ratio(colors['success-ink'],colors.success)>=4.5, `${name}: flag mode button`);
+    for (const background of ['game-open','game-hover']) {
+      for (let n=1;n<=6;n++) assert.ok(ratio(colors['number-'+n],colors[background])>=4.5, `${name}: number ${n} on ${background}`);
+      assert.ok(ratio(colors['game-focus'],colors[background])>=3, `${name}: selected cell`);
+    }
+    assert.ok(ratio(colors['game-flag'],colors['game-covered'])>=4.5, `${name}: flags`);
+    assert.ok(ratio(colors['game-hover-ring'],colors['game-hover'])>=3, `${name}: hovered cell`);
+    assert.ok(ratio(colors['game-exploded-ink'],colors['game-exploded-bg'])>=4.5, `${name}: exploded mine`);
+  }
+});
+
+test('Owner-confirmed availability: internship status and language/theme privacy disclosure', () => {
+  assert.ok(elements.some((node) => node.attributes['data-i18n'] === 'internshipAvailability'));
+  for (const locale of locales) {
+    assert.ok(translations[locale].internshipAvailability);
+    assert.ok(translations[locale].profileStatus);
+  }
+  assert.match(translations.en.privacy, /language and theme/);
+  assert.match(translations.ru.privacy, /язык и тему/);
+  assert.match(translations.kk.privacy, /тіліңіз бен тақырыбыңызды/);
 });

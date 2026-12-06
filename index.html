@@ -12,7 +12,7 @@
     <meta property="og:locale" content="en_US">
     <meta property="og:locale:alternate" content="kk_KZ">
     <meta property="og:locale:alternate" content="ru_RU">
-    <meta name="color-scheme" content="dark">
+    <meta name="color-scheme" content="dark light">
     <title>Dizhan Mashirov · Software Engineering · KBTU</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="styles.css">
@@ -30,12 +30,15 @@
           <span class="brand-symbol" aria-hidden="true">~/</span>
           <span data-i18n="brand">Dizhan Mashirov</span>
         </a>
+        <div class="header-controls">
+        <button class="button theme-toggle" type="button" data-theme-toggle disabled><span data-theme-label data-i18n="themeToLight">Light theme</span></button>
         <div class="languages" role="group" aria-label="Choose a language" data-i18n-label="language">
           <button type="button" data-language="kk" lang="kk" aria-label="Қазақша" aria-pressed="false" disabled>ҚАЗ</button>
           <span aria-hidden="true">|</span>
           <button type="button" data-language="ru" lang="ru" aria-label="Русский" aria-pressed="false" disabled>РУС</button>
           <span aria-hidden="true">|</span>
           <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="true" disabled>ENG</button>
+        </div>
         </div>
       </div>
     </header>
@@ -58,6 +61,7 @@
             <h1 data-i18n="name" id="intro-heading">Dizhan Mashirov</h1>
             <p data-i18n="heading" class="role">Software Engineering student</p>
             <p data-i18n="intro" class="lede">I study Computer Systems and Software at KBTU. I have not chosen my IT specialization yet: I am considering Software Engineering and AI Engineering.</p>
+            <p class="availability" data-i18n="internshipAvailability">I am ready and open to internship opportunities.</p>
             <div class="actions">
               <a href="#projects" class="button primary" data-i18n="ctaViewProjects">View projects</a>
               <a href="#education" class="button" data-i18n="ctaEducation">My education</a>
@@ -83,7 +87,7 @@
             <dl class="profile-fields">
               <div>
                 <dt data-i18n="fieldStatus">Status</dt>
-                <dd data-i18n="profileStatus">KBTU student</dd>
+                <dd data-i18n="profileStatus">Open to internships</dd>
               </div>
               <div>
                 <dt data-i18n="fieldLocation">Location</dt>
@@ -628,7 +632,7 @@
       <footer class="site-footer">
         <p data-i18n="footer" class="footer-label">Dizhan Mashirov · Personal portfolio · TSIS #01</p>
         <h2 data-i18n="privacyTitle">Privacy</h2>
-        <p data-i18n="privacy">The application uses no tracking cookies or analytics and stores only your language preference in this browser. InfinityFree hosting uses the mandatory technical __test cookie for browser verification and may keep server access logs containing IP addresses, requested URLs, and user-agent information for security and performance monitoring.</p>
+        <p data-i18n="privacy">The application uses no tracking cookies or analytics and stores only your language and theme preferences in this browser. InfinityFree hosting uses the mandatory technical __test cookie for browser verification and may keep server access logs containing IP addresses, requested URLs, and user-agent information for security and performance monitoring.</p>
         <a href="#top" data-i18n="top">Back to profile</a>
       </footer>
     </div>
