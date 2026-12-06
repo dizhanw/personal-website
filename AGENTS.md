@@ -18,17 +18,19 @@ and other private identifiers. Never invent achievements, dates, affiliations,
 or proficiency. Until the owner supplies facts, keep explicit draft placeholders
 out of production. Public contact links require owner approval.
 
-This task establishes documentation only. Do not create website HTML, CSS, or
-JavaScript until a subsequent implementation task is authorized.
+The documentation baseline is complete. The owner has authorized the initial
+static implementation. Use only confirmed KBTU education details and the supplied
+tech stack; omit unspecified names, dates, projects, hobbies, plans, and contacts.
+Do not treat bracketed examples as personal facts.
 
 ## Coding and content conventions
 
 - Use UTF-8 for all files and declare it early in every HTML document. Use
   semantic landmarks, one main heading, ordered heading levels, real buttons
   for actions, and anchors for navigation.
-- Keep layout in `assets/css/styles.css`, behavior in `assets/js/main.js`, and
-  all translatable content in `assets/js/translations.js`, a structured
-  dictionary with identical nested keys under `kk`, `ru`, and `en`.
+- Keep layout in `styles.css`, behavior in `app.js`, and
+  all translatable content in `translations.js`, a structured
+  dictionary with identical content keys under `kk`, `ru`, and `en`.
 - Translate navigation, headings, body text, dates, accessible names, image
   descriptions, and status messages. Proper names and URLs may remain unchanged.
   Set the root `lang` to the active `kk`, `ru`, or `en`; mark embedded passages
@@ -160,5 +162,5 @@ checks, and recorded verification identifies the tested commit and public URL.
    A requirement passes only with recorded evidence; pending work stays pending.
 5. Publish only deployable website files after the implementation is authorized
    and checked. Preserve release traceability and a previous known-good version
-   for rollback. Never claim that this documentation baseline passes runtime
-   website checks: no implementation exists yet.
+   for rollback. Record local MVP checks separately from deployment acceptance; do not claim
+   that omitted content or unperformed release checks pass.

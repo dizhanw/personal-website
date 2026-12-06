@@ -1,0 +1,48 @@
+# MVP workflow — 2026-12-06
+
+## Request and scope
+
+Implement a buildless, semantic portfolio in `index.html`, `styles.css`, `app.js`,
+and `translations.js`. Support kk/ru/en switching, locale storage, translated
+metadata, a privacy statement, and reduced-motion-aware animation. Verify and
+commit with the requested feature message. Sites skill consulted; the requested
+existing local repository and InfinityFree target take precedence over Sites
+hosting. Nothing was published or sent to a third party.
+
+## Content decision
+
+The prompt contains bracketed examples rather than confirmed personal details.
+The owner answered “Use confirmed details only.” Include KBTU studies in Almaty,
+the supplied bachelor's program, and Java, Python, C, SQL, JavaScript, Git.
+Omit name, school, completed subjects, projects/dates, hobbies, future plans,
+and contacts. Do not substitute sample projects or fabricate URLs. Bachelor’s
+studies are described without implying a completed degree. Dates and evidence
+links will be added only after the owner provides verified material.
+
+## Engineering decisions and review
+
+- User-requested root filenames supersede the baseline's proposed asset tree;
+  update repository documentation to match.
+- Keep complete Kazakh fallback markup so the site reads without JavaScript.
+  All translated text is maintained in the dictionary; when editing Kazakh,
+  keep fallback markup synchronized. Proper technology names remain unchanged.
+- Reuse DOM nodes and set textContent, never interpret translation markup.
+- Keep native button semantics, native anchor navigation, visible focus,
+  accessible full language names, and a polite language status message.
+- Save only the selected language. Catch both storage read and write failures.
+- Restore the pixel scroll position after reflow. Focus and URL fragment remain
+  unchanged; near the bottom, the browser may clamp to a shorter document.
+- Use system fonts, original CSS, and no images, dependencies, trackers, or
+  third-party requests. No asset attribution is required at this stage.
+
+## Requirement mapping
+
+FR-01 and FR-03: introduction, education, and supplied stack. Skill proficiency
+and project evidence are not asserted. FR-04–FR-06 and AC-04: translation parity,
+instant switching, root lang/title/description, saved and blocked storage.
+FR-07 and AC-05: native section anchors and keyboard-operable controls. Public
+contact/project links await owner data. FR-02/AC-02: dated timeline deferred
+because no verified entries or dates exist. FR-08/AC-06: deployment deferred.
+NFR-01–NFR-06: addressed through responsive CSS, semantic HTML, contrast, data
+minimization, safe text rendering, a small runtime, and verification records.
+Full release conformance is not claimed; see verification.md.

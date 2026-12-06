@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Алматыдағы ҚБТУ бағдарламалық инженерия студентінің білімі мен технологиялар тізімі.">
+  <meta name="color-scheme" content="light">
+  <title>Жеке портфолио · ҚБТУ студенті</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="translations.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main" data-i18n="skip">Негізгі мазмұнға өту</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" data-i18n="brand">Жеке портфолио</a>
+      <div class="languages" role="group" aria-label="Тілді таңдау" data-i18n-label="language">
+        <button type="button" data-language="kk" lang="kk" aria-label="Қазақша" aria-pressed="true" disabled>ҚАЗ</button>
+        <span aria-hidden="true">|</span>
+        <button type="button" data-language="ru" lang="ru" aria-label="Русский" aria-pressed="false" disabled>РУС</button>
+        <span aria-hidden="true">|</span>
+        <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false" disabled>ENG</button>
+      </div>
+    </div>
+  </header>
+  <div class="page">
+    <nav class="section-nav" aria-label="Бөлімдер" data-i18n-label="navigation">
+      <a href="#about" data-i18n="aboutNav">Мен туралы</a>
+      <a href="#education" data-i18n="educationNav">Білім</a>
+      <a href="#skills" data-i18n="skillsNav">Технологиялар</a>
+    </nav>
+    <main id="main" tabindex="-1">
+      <section id="about" class="intro" aria-labelledby="intro-heading">
+        <p class="eyebrow" data-i18n="eyebrow">ҚБТУ · Алматы</p>
+        <h1 id="intro-heading" data-i18n="heading">Бағдарламалық инженерия студенті</h1>
+        <p class="lede" data-i18n="intro">Мен Алматыдағы Қазақстан-Британ техникалық университетінде (ҚБТУ) білім аламын.</p>
+      </section>
+      <section id="education" class="detail-section" aria-labelledby="education-heading">
+        <h2 id="education-heading" data-i18n="educationTitle">Білім</h2>
+        <div class="education-entry">
+          <p class="degree" data-i18n="degree">Бакалавриат</p>
+          <h3 data-i18n="program">Есептеу техникасы және бағдарламалық қамтамасыз ету</h3>
+          <p data-i18n="university">Қазақстан-Британ техникалық университеті</p>
+          <p class="muted" data-i18n="location">Алматы, Қазақстан</p>
+        </div>
+      </section>
+      <section id="skills" class="detail-section" aria-labelledby="skills-heading">
+        <h2 id="skills-heading" data-i18n="skillsTitle">Технологиялар</h2>
+        <div>
+          <p data-i18n="skillsIntro">Менің технологиялар тізімім:</p>
+          <p class="stack" data-i18n="stack">Java, Python, C, SQL, JavaScript, Git</p>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <p class="footer-label" data-i18n="footer">Жеке портфолио · TSIS #01</p>
+      <h2 data-i18n="privacyTitle">Құпиялық</h2>
+      <p data-i18n="privacy">Бұл сайт жеке деректерді жинамайды, cookie файлдарын немесе аналитиканы қолданбайды. Тек таңдаған тіліңіз осы браузердің жергілікті жадында сақталады.</p>
+      <a href="#top" data-i18n="top">Басына оралу</a>
+    </footer>
+  </div>
+  <p id="language-status" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+</body>
+</html>

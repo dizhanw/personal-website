@@ -13,14 +13,16 @@ be original or properly licensed. No achievements or personal facts are assumed.
 
 ## Current status and engineering baseline
 
-**Documentation baseline only.** There is no website implementation or deployment
-yet. This task creates only `AGENTS.md` and `README.md`; HTML, CSS, JavaScript,
-translations, assets, and verification records belong to subsequent tasks.
+**Initial working static MVP.** Education and technologies are available in
+Kazakh, Russian, and English. The owner explicitly selected confirmed details
+only. No personal name, school, subjects, dated projects, hobbies, plans, or
+contact links were supplied, so those details are omitted. No sample achievements,
+placeholder copy, or invented URLs are published.
 
-The baseline is defined in [AGENTS.md](AGENTS.md): eight functional requirements
-(FR-01–FR-08), six non-functional requirements (NFR-01–NFR-06), and six user stories
-(US-01–US-06), each with Given/When/Then acceptance criteria (AC-01–AC-06).
-Runtime acceptance checks remain pending until implementation exists.
+[AGENTS.md](AGENTS.md) defines eight functional requirements, six non-functional
+requirements, and six user stories with acceptance criteria. See
+[verification](docs/verification.md) for local results and outstanding release
+checks. The site has not been deployed to InfinityFree.
 
 Use semantic HTML5, modern CSS, and vanilla JavaScript, with UTF-8 and a structured
 translation dictionary. No paid services, heavy backend framework, database,
@@ -30,49 +32,58 @@ subdomain with HTTPS.
 
 ## Folder structure
 
-Only `AGENTS.md` and `README.md` are deliverables in this baseline. `work/` and
-`outputs/` are pre-existing workspace directories, not deployment content.
-The following tree describes the **planned** implementation; its website files
-and `docs/` records have not been created:
+The four runtime files live at the root, as requested for this implementation.
+`work/` and `outputs/` are ignored workspace directories, not deployment content.
 
 ```text
 .
-├── AGENTS.md                 # Scope, conventions, requirements, acceptance
-├── README.md                 # Setup, deployment, attribution, code license
-├── index.html                # Planned semantic single-page portfolio
-├── assets/
-│   ├── css/styles.css        # Planned mobile-first presentation
-│   ├── js/main.js            # Planned navigation and language switching
-│   ├── js/translations.js    # Planned matching kk/ru/en content dictionaries
-│   └── images/               # Planned optimized, licensed images if needed
+├── AGENTS.md
+├── README.md
+├── index.html              # Semantic layout and complete Kazakh fallback
+├── styles.css              # Responsive layout and reduced-motion support
+├── app.js                  # Language switching and optional persistence
+├── translations.js         # Matching kk/ru/en content dictionaries
+├── tests/verify.mjs         # Dependency-free behavior and structural checks
 └── docs/
-    ├── workflow.md           # Planned prompts, decisions, requirement mapping
-    └── verification.md       # Planned checks, evidence, tested commit and URL
+    ├── workflow.md         # Decisions and requirement mapping
+    └── verification.md     # Evidence and remaining release checks
 ```
 
 ## Local development
 
-No package installation or build step is planned. Once `index.html` and its assets
-exist, run a local static server from the repository root with Python 3:
+No package installation or build step is required. Run a local static server
+from the repository root with Python 3:
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Open [the local site](http://127.0.0.1:8000) and stop the server with Ctrl+C.
-At this baseline the server would display a directory listing, not a portfolio.
 Use HTTP serving for implementation checks instead of relying on `file://` behavior.
 
 Validate all three languages, saved-locale and blocked-storage behavior,
 keyboard and screen-reader access, contrast, responsive layouts, translations,
 links, console/network behavior, and the performance budget in `AGENTS.md`.
-Record actual results in the future verification log; do not mark planned checks
+Record actual results in the verification log; do not mark planned checks
 as passed. Review original facts and translated prose with the owner.
+
+Run the repeatable checks with Node.js 18 or newer (development only):
+
+```sh
+node --check app.js
+node --check translations.js
+node tests/verify.mjs
+```
+
+The behavior harness uses a simulated DOM and storage; it complements browser
+checks and does not establish screen-reader or complete WCAG conformance.
+With JavaScript disabled, the Kazakh page remains readable and navigation works;
+language buttons become available when JavaScript loads.
 
 ## Traceability
 
 Map each future change to requirement and acceptance IDs. Record prompt summaries,
-assumptions, human review, decisions, and verification in the planned `docs/`
+assumptions, human review, decisions, and verification in the `docs/`
 records. Use focused Git commits. Release evidence must identify a tested commit,
 tool/browser versions, locale and viewport coverage, public URL, and any remaining
 limitations. Never commit credentials or private course documents.
@@ -80,7 +91,7 @@ limitations. Never commit credentials or private course documents.
 ## Deploy to InfinityFree
 
 These are future deployment instructions; no account setup, upload, or publication
-is part of this baseline task.
+is part of this local implementation task.
 
 1. Create a free hosting account with [InfinityFree](https://www.infinityfree.com/)
    and choose an available free subdomain. Keep account credentials outside Git.
@@ -88,12 +99,12 @@ is part of this baseline task.
    to that subdomain. It is an `htdocs` directory; some domains have their own
    domain-specific `htdocs`. Confirm the selected domain's directory before upload.
 3. Complete and locally verify the implementation. Record the intended release
-   commit. Use the online File Manager or FTP to upload only `index.html` and
-   runtime `assets/`, preserving their structure and filename case. The index
+   commit. Use the online File Manager or FTP to upload only `index.html`,
+   `styles.css`, `app.js`, and `translations.js`, preserving filename case. The index
    belongs directly inside the assigned document root. Remove the host's default
    welcome index if it conflicts with the intended entry page.
 4. Do not upload `.git/`, `AGENTS.md`, `README.md`, `docs/`, `work/`, `outputs/`,
-   credentials, or other development/private files. No backend or build command
+   `tests/`, credentials, or other development/private files. No backend or build command
    is required. Use relative asset paths and section anchors.
 5. Open the exact free subdomain over HTTPS and verify a valid certificate.
    InfinityFree documents automatic SSL for free subdomains; use the assigned
@@ -105,8 +116,8 @@ is part of this baseline task.
 6. Verify the deployed page and anchors in all three languages on mobile and
    desktop. Check keyboard use, image alternatives, language persistence,
    asset requests, external links, console errors, privacy, and performance.
-   Record the public URL and tested commit in `docs/verification.md` after that
-   file exists. Keep a known-good release copy for manual rollback by re-upload.
+   Record the public URL and tested commit in `docs/verification.md`.
+   Keep a known-good release copy for manual rollback by re-upload.
 
 Provider references, checked for this baseline on 2026-12-06:
 
@@ -116,7 +127,7 @@ Provider references, checked for this baseline on 2026-12-06:
 
 ## Attribution and licensing
 
-No external icons, fonts, images, or source code are included in this baseline.
+No external icons, fonts, images, or source code are included in this MVP.
 Use system fonts by default. Before introducing third-party assets, add an entry
 here with the asset name, author, source URL, license and license URL, required
 notice, and modifications. Preserve required notices in the deployed artifact.
