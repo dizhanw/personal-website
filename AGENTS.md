@@ -20,10 +20,16 @@ and other private identifiers. Never invent achievements, dates, affiliations,
 or proficiency. Until the owner supplies facts, keep explicit draft placeholders
 out of production. Public contact links require owner approval.
 
-The documentation baseline is complete. The owner has authorized the initial
-static implementation. Use only confirmed KBTU education details and the supplied
-tech stack; omit unspecified names, dates, projects, hobbies, plans, and contacts.
-Do not treat bracketed examples as personal facts.
+The owner has supplied and approved the final public content: KBTU studies,
+selected projects and coursework, work experience, interests, internship availability,
+a cropped portrait, safe contact links, and visits to Kazakhstan, the United States,
+Türkiye and Georgia. The earlier confirmed-details-only MVP is historical. Do not
+invent missing school details, awards, exact project dates or proficiency claims.
+The owner authorized Minesweeper persistence, light/dark themes and a draggable
+robot. Store only the four documented origin-local keys: portfolio.language,
+portfolio.theme, portfolio.minesweeper and portfolio.robot. No game data is sent
+to a server. Report limitations honestly; the Google Docs report is the final
+assessment narrative, not a claim of full WCAG certification.
 
 ## Coding and content conventions
 
@@ -40,7 +46,7 @@ Do not treat bracketed examples as personal facts.
   active locale while retaining machine-readable ISO dates in `time` elements.
 - Provide an instant, keyboard-operable Қазақша / Русский / English switcher
   on every view. Keep the current section, focus, and scroll position when
-  changing languages. Default to `en`; remember only the chosen locale in
+  changing languages. Default to `en`; remember the chosen locale in
   local storage, and handle unavailable storage without breaking switching.
 - Use mobile-first responsive CSS and flexible layouts. Avoid fixed text
   heights, hover-only interaction, and truncation of translated text.
@@ -79,7 +85,7 @@ Do not treat bracketed examples as personal facts.
 | --- | --- | --- |
 | NFR-01 | Responsiveness | At 320, 375, 768, 1024, and 1440 CSS px, all three locales have no horizontal page overflow, clipping, or overlapping controls. At 200% zoom, content remains readable and usable. Verify in browser responsive mode. |
 | NFR-02 | Accessibility | Meet WCAG 2.2 AA for implemented content. Verify the contrast thresholds above, full keyboard navigation without traps, visible focus, meaningful heading/landmark order, image alternatives, correct language announcements, and reduced motion. Use an automated audit plus manual keyboard and screen-reader checks; automated results alone do not prove conformance. |
-| NFR-03 | Privacy | Zero excluded personal data, application analytics, tracking cookies, collection forms, or unnecessary application storage. Locale is the sole application preference. Disclose InfinityFree’s mandatory technical __test cookie and possible server access logs (IP addresses, requested URLs, user-agent data). Review deployed cookies, storage, and network requests separately from application behavior. |
+| NFR-03 | Privacy | Zero excluded personal data, application analytics, tracking cookies, collection forms, or unnecessary application storage. Application storage is limited to locale, theme, Minesweeper progress/best times and robot settings. Disclose InfinityFree’s mandatory technical __test cookie and possible server access logs (IP addresses, requested URLs, user-agent data). Review deployed cookies, storage, and network requests separately from application behavior. |
 | NFR-04 | Security | HTTPS loads without certificate or mixed-content errors; no secrets, executable translation markup, or unsafe new-tab links. Verify source and browser console/network on the deployed site; verify that `.git` and private materials were not uploaded. |
 | NFR-05 | Performance | Total initial first-party transfer, including initially loaded images, is at most 500 KB compressed. Median of three Lighthouse mobile performance runs is at least 90 on the deployed home page in each locale. Record audit version/settings and results; hosting variability is a reported limitation, not a presumed pass. |
 | NFR-06 | Maintainability | No build/backend dependency; identical translation key sets across all three locales; content separate from rendering; requirement-linked changes and verification evidence in Git. Verify key parity, static local serving, and traceable commits before release. |

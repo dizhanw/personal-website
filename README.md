@@ -1,213 +1,104 @@
-# Personal portfolio — TSIS #01
+# Dizhan Mashirov — personal portfolio
 
-An original, multilingual personal portfolio for a Software Engineering course,
-built through a traceable vibe-coding workflow. The intended audience is course
-assessors, peers, and prospective collaborators. The portfolio will present a
-verified introduction, reverse-chronological projects and learning, evidence-based
-skills, and owner-approved public links in Kazakh (`kk`), Russian (`ru`), and
-English (`en`).
+Public website: https://dizhan.freehosting.dev/
+Repository: https://github.com/dizhanw/personal-website
+Deployed application revision: `3ffb229` (6 December 2026).
 
-The visual direction is minimalist and content-focused, inspired conceptually
-by Andrej Karpathy's and Mihail Eric's personal websites. Content and assets must
-be original or properly licensed. No achievements or personal facts are assumed.
+## Overview
 
-## Current status and engineering baseline
+An original static portfolio for Software Engineering TSIS 01 at KBTU, with
+Kazakh, Russian and English content. Hash navigation shows one main view at a
+time: About, Projects, Movie Catalog tour, Education, Coursework, Experience,
+Skills, Minesweeper and Contact. The shared header provides language and theme
+controls. There is no backend, authentication, build step, dependency package,
+form submission, analytics service or paid integration.
 
-**Initial working static MVP.** Education and technologies are available in
-Kazakh, Russian, and English. The owner explicitly selected confirmed details
-only. No personal name, school, subjects, dated projects, hobbies, plans, or
-contact links were supplied, so those details are omitted. No sample achievements,
-placeholder copy, or invented URLs are published.
+The website presents owner-approved facts. The previous high school and exact
+project dates were not supplied and are not invented. The report identifies
+these content limitations rather than claiming complete chronological evidence.
 
-[AGENTS.md](AGENTS.md) defines eight functional requirements, six non-functional
-requirements, and six user stories with acceptance criteria. See
-[verification](docs/verification.md) for local results and outstanding release
-checks. The site has not been deployed to InfinityFree.
-
-Use semantic HTML5, modern CSS, and vanilla JavaScript, with UTF-8 and a structured
-translation dictionary. No paid services, heavy backend framework, database,
-authentication simulation, analytics, or sensitive personal data. Prefer a system
-font stack and no external dependencies. Hosting targets InfinityFree's free
-subdomain with HTTPS.
-
-## Folder structure
-
-The browser runtime files, original SVG favicon, and Apache `.htaccess`
-configuration live at the root.
-`work/` and `outputs/` are ignored workspace directories, not deployment content.
+## Structure
 
 ```text
-.
-├── AGENTS.md
-├── README.md
-├── favicon.svg             # Original local icon, compatible with self-only CSP
-├── index.html              # Semantic layout and complete English fallback
-├── .htaccess               # HTTPS redirect and response security headers
-├── styles.css              # Responsive layout and reduced-motion support
-├── app.js                  # Language switching and optional persistence
-├── translations.js         # Matching kk/ru/en content dictionaries
-├── tests/verify.test.js     # Node built-in acceptance and security suite
-└── docs/
-    ├── workflow.md         # Decisions and requirement mapping
-    └── verification.md     # Evidence and remaining release checks
+index.html                  semantic views, inline map and original robot SVG
+styles.css                  responsive layouts, two palettes, reduced motion
+translations.js             218 keys each in kk / ru / en
+app.js                      hash router, i18n, themes and project slideshow
+minesweeper.js               game model, validated snapshots, levels and records
+robot.js                    pointer/keyboard dragging and optional settings
+favicon.svg                 original local icon
+.htaccess                   HTTPS redirect and guarded security-header rules
+assets/images/              portrait and five compressed presentation slides
+tests/verify.test.js         47 dependency-free Node tests
+docs/ARCHITECTURE.md         current architecture and wireframes
+docs/diagrams/*.mmd          editable sequence and component diagram sources
+docs/verification.md         historical checks plus final evidence summary
+docs/workflow.md             historical workflow plus final iteration record
 ```
 
-## Local development
+## Local run and verification
 
-No package installation or build step is required. Run a local static server
-from the repository root with Python 3:
+Run `python3 -m http.server 8010`, then open http://127.0.0.1:8010/ .
+Run `node --test tests/verify.test.js` with Node.js 24 or another compatible version.
+The recorded final run uses Node.js v24.22.3: 47 pass, 0 fail.
+A Python static server does not exercise Apache .htaccess behavior.
 
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1
-```
+## Features and storage
 
-Open [the local site](http://127.0.0.1:8000) and stop the server with Ctrl+C.
-Use HTTP serving for implementation checks instead of relying on `file://` behavior.
+Language switching updates root lang, text, accessible labels and metadata, with
+per-key English fallback and guarded localStorage access. A theme switch saves
+the selected palette. Movie Catalog opens a five-slide animated walkthrough;
+full-size images load only when visited. Its original screenshots are in English,
+with localized controls/descriptions; it is not a deployed Django backend.
 
-Validate all three languages, saved-locale and blocked-storage behavior,
-keyboard and screen-reader access, contrast, responsive layouts, translations,
-links, console/network behavior, and the performance budget in `AGENTS.md`.
-Record actual results in the verification log; do not mark planned checks
-as passed. Review original facts and translated prose with the owner.
+Minesweeper offers 9x9/10, 16x16/40 and 16x30/99 configurations. Its first reveal
+and neighbors are safe. Saved snapshots are validated before restoration; records
+are per level and stored on the device. Time pauses when the game is hidden.
+The original slim helmeted SVG robot can be dragged by mouse/touch or moved with
+arrow keys, paused or minimized. Reduced-motion preferences are respected.
 
-Run the repeatable checks with Node.js 18 or newer (development only):
+The four origin-local keys are portfolio.language, portfolio.theme,
+portfolio.minesweeper and portfolio.robot. Blocking storage does not prevent use.
+InfinityFree may apply its __test technical cookie and server access logs; this
+hosting behavior is distinguished from the application's lack of tracking.
 
-```sh
-node --check app.js
-node --check translations.js
-node --test tests/verify.test.js
-```
+## InfinityFree deployment
 
-The behavior harness uses a simulated DOM and storage; it complements browser
-checks and does not establish screen-reader or complete WCAG conformance.
-With JavaScript disabled, the English page remains readable and navigation works;
-language buttons become available when JavaScript loads. A missing, invalid, or
-unreadable saved locale defaults to English. Valid saved Kazakh and Russian
-preferences are retained. Storage write failures do not interrupt switching.
+Use the domain's htdocs directory. Upload index.html, styles.css, app.js,
+translations.js, minesweeper.js, robot.js, favicon.svg, .htaccess and assets/.
+Keep index.html directly in htdocs. Do not upload .git, private PDFs, transcripts,
+work/, outputs/, local reports or source-only tests. The release ZIP contains
+only deployable files; the submission source archive is a different artifact.
 
-## Metadata and social previews
+Use a valid HTTPS certificate before enforcing redirects. The existing guarded
+Header rules require host support; successful browser rendering does not prove
+all headers were delivered. Restore the prior known-good files if deployment
+fails. Public browser checks succeeded; non-browser curl HEAD/GET probes returned
+an empty response, so response-header/redirect status assertions remain unverified.
 
-The default English description and OpenGraph title, description, site name,
-website type, locale, and alternate locales are present in HTML. The same
-localized title/description/brand dictionary values update metadata when switching
-to Kazakh or Russian; locale codes are `en_US`, `kk_KZ`, and `ru_RU`.
+## Attribution and license
 
-No live subdomain or preview image has been supplied, so `og:url` and `og:image`
-are intentionally omitted. Add the real public HTTPS URL and a licensed preview
-image before claiming a complete OpenGraph social preview. Crawlers that do not
-execute JavaScript see English metadata. The owner explicitly retained the single-document architecture; separate HTML
-URLs per language were rejected because of their maintenance cost.
-No translation request or remote asset is fetched when switching.
+Original code, CSS, favicon and SVG robot/sports artwork use the MIT license in
+LICENSE. The helmet is an original drawing inspired by a futuristic electronic-
+music aesthetic; no third-party mascot or logo asset is embedded. System fonts
+are used; there are no downloaded fonts or icon libraries.
 
-## Review fixes and privacy boundaries
+The owner supplied the portrait and requested a conventional crop excluding a
+second person. The published WebP contains only the owner. The five Movie Catalog
+images are rendered from the owner-supplied project presentation, pages 1–5;
+team/thank-you slides and the raw PDF are not published. These personal/team media
+are not represented as third-party MIT-licensed code.
 
-Language changes retain the visible section's offset relative to the measured
-sticky header, preferring the current fragment when its section is still visible.
-At the top of the page or outside the main sections, normal pixel restoration
-applies. Browsers may clamp scrolling at document boundaries. Missing, non-string,
-empty, or whitespace-only localized values fall back per key to English; fallback
-text and accessible-label containers are marked with `lang="en"`.
+World boundaries derive from Natural Earth Admin 0 Countries, 1:110m, v5.1.1,
+by Tom Patterson, Nathaniel Vaughn Kelso and contributors (public domain):
+https://www.naturalearthdata.com/about/terms-of-use/ . Source attribution is retained
+in the HTML and visible on the website.
 
-The application adds no tracking cookies or analytics and persists only the
-language preference. InfinityFree independently uses the mandatory technical
-`__test` browser-verification cookie and may keep access logs containing IP
-addresses, requested URLs and user-agent information for security/performance.
-The footer describes this distinction in all three languages; NFR-03 reflects it.
-Deployment still requires reviewing the actual provider cookies and requests.
+## Verification limits
 
-An early HTML CSP meta tag sets `default-src`, `script-src`, `style-src`, and
-`object-src` to `'self'`, exactly as approved. The local favicon replaces the
-previous `data:` icon because it would violate that policy. No CSP Header rule
-was added to Apache. Meta CSP cannot enforce `frame-ancestors`; framing protection
-is not claimed. Existing nosniff/referrer Header rules are unchanged. Validate
-provider challenge behavior after upload before claiming deployed compatibility.
-
-## Traceability
-
-Map each future change to requirement and acceptance IDs. Record prompt summaries,
-assumptions, human review, decisions, and verification in the `docs/`
-records. Use focused Git commits. Release evidence must identify a tested commit,
-tool/browser versions, locale and viewport coverage, public URL, and any remaining
-limitations. Never commit credentials or private course documents.
-
-## Deploy to InfinityFree
-
-These are future deployment instructions; no account setup, upload, or publication
-is part of this local implementation task. The Python preview server ignores
-`.htaccess`; Apache configuration must be checked separately.
-
-1. Create a free hosting account with [InfinityFree](https://www.infinityfree.com/)
-   and choose an available free subdomain. Keep account credentials outside Git.
-2. In the hosting dashboard/control panel, identify the document root assigned
-   to that subdomain. It is an `htdocs` directory; some domains have their own
-   domain-specific `htdocs`. Confirm the selected domain's directory before upload.
-3. Complete and locally verify the implementation. Record the intended release
-   commit. Use the online File Manager or FTP to upload only `index.html`,
-   `styles.css`, `app.js`, `translations.js`, `favicon.svg`, and `.htaccess`, preserving filename case.
-   Ensure the upload tool shows dotfiles so `.htaccess` is included. The index
-   belongs directly inside the assigned document root. Remove the host's default
-   welcome index if it conflicts with the intended entry page.
-4. Do not upload `.git/`, `AGENTS.md`, `README.md`, `docs/`, `work/`, `outputs/`,
-   `tests/`, credentials, or other development/private files. No backend or build command
-   is required. Use relative asset paths and section anchors.
-5. Open the exact free subdomain over HTTPS and verify a valid certificate.
-   InfinityFree documents automatic SSL for free subdomains; use the assigned
-   hostname rather than assuming a `www` variant is covered. If HTTPS is not
-   valid, consult the dashboard and current provider guidance before release.
-   Use HTTPS for every external asset/link where supported and check for mixed
-   content. Verify HTTP redirects to HTTPS; if it does not, configure a redirect
-   using the supplied proxy-aware `.htaccess` and retest. It requests a 301
-   redirect preserving the path/query and sets `X-Content-Type-Options: nosniff`
-   and `Referrer-Policy: strict-origin-when-cross-origin` on normal responses.
-   An absent `mod_headers` is guarded, but provider restrictions on `Header`
-   overrides can still cause errors. Confirm the actual response headers on
-   InfinityFree; local Apache success does not certify hosting permissions.
-6. Verify the deployed page and anchors in all three languages on mobile and
-   desktop. Check keyboard use, image alternatives, language persistence,
-   asset requests, external links, console errors, privacy, and performance.
-   Record the public URL and tested commit in `docs/verification.md`.
-   Keep a known-good release copy for manual rollback by re-upload.
-
-Provider references, checked for this baseline on 2026-12-06:
-
-- [InfinityFree hosting and upload options](https://www.infinityfree.com/)
-- [Document roots and the default welcome page](https://forum.infinityfree.com/t/why-do-i-see-the-default-welcome-page/49317/1)
-- [Proxy-aware HTTPS redirect](https://forum.infinityfree.com/t/how-to-force-all-traffic-to-https/49322/1)
-- [Current hosting restrictions discussion](https://forum.infinityfree.com/t/does-we-have-any-new-rules-or-changes-towards-htaccess-file/120917)
-- [Free-subdomain SSL behavior](https://forum.infinityfree.com/t/changes-to-ssl-for-free-subdomains/110169)
-
-## Attribution and licensing
-
-The code-bracket favicon (`favicon.svg`) is original project artwork under the
-MIT license below. No third-party icons, fonts, images, or source code are included.
-Use system fonts by default. Before introducing third-party assets, add an entry
-here with the asset name, author, source URL, license and license URL, required
-notice, and modifications. Preserve required notices in the deployed artifact.
-System fonts are supplied by the visitor's device and are not redistributed.
-Design inspiration does not grant permission to copy another site's materials.
-
-Original project code is licensed under MIT, reproduced below. Third-party assets
-retain their own licenses. The code license does not authorize reuse of personal
-identity, biographies, or images without their owners' permission.
-
-### MIT License
-
-Copyright (c) 2026 TSIS #01 portfolio contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Automated assertions and browser-assisted checks do not establish full WCAG AA
+conformance. A complete screen-reader/text-spacing/200% zoom audit, an automated
+accessibility audit and three-run mobile Lighthouse medians per locale remain
+unrecorded. Public essential content works; full social previews remain limited
+because og:url/og:image and locale-specific crawler URLs are not implemented.
+Historical audit notes describe old revisions; use the final entry for release status.

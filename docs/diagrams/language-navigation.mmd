@@ -1,0 +1,19 @@
+sequenceDiagram
+    actor Visitor
+    participant DOM as Header and HTML views
+    participant App as app.js
+    participant Dict as translations.js
+    participant Store as localStorage
+    Visitor->>DOM: Select Russian
+    DOM->>App: Language button click
+    App->>Dict: Read ru strings with per-key en fallback
+    Dict-->>App: Localized content
+    App->>DOM: Update lang, title, text, labels and metadata
+    App->>DOM: Preserve view, focus and sticky-header offset
+    App->>Store: Guarded write portfolio.language
+    Visitor->>DOM: Follow Projects link
+    DOM->>App: Native anchor click
+    App->>DOM: Show projects, hide other views, update heading levels
+    App->>DOM: Update fragment and focus selected view
+    App->>DOM: Pause hidden slideshow / Minesweeper timer
+    Note over App,Store: Storage failure leaves in-memory interaction usable

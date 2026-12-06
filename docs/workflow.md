@@ -137,3 +137,31 @@ Verification: 21 automated tests pass. At 320x400, Kazakh-to-English switching a
 #skills retains the heading near y=161 while the sticky header ends at y=117;
 focus and fragment remain intact. Local browser console has no warnings/errors.
 See verification.md for details and remaining deployed-provider checks.
+
+
+## Final release and reporting update — 2026-12-06
+
+The owner supplied CV/project/coursework sources and approved safe public facts,
+portrait cropping, personalized interests and internship availability. Later
+iterations introduced separate hash views, a five-slide Movie Catalog tour,
+light/dark themes, a four-country map, Minesweeper persistence/levels/records and
+an original transparent slim robot. The owner rejected the first robot silhouette
+and ambiguous raised-hand gesture; the final version has lowered arms and nods.
+
+Application release 3ffb229 was uploaded by the owner to InfinityFree and checked
+at https://dizhan.freehosting.dev/ . Fresh final checks: 47 automated passes;
+54 public view/locale/viewport checks at 375/1280px with no horizontal overflow;
+15 game-grid width/locale checks at 320/375/768/1024/1440px; complete slide images,
+locale/theme persistence, flag restoration and skip-link behavior. Screenshots,
+raw logs and exact AI exchanges are retained in the assessment package.
+
+Retrospective iterations: (1) baseline/MVP; (2) design/testing/review fixes;
+(3) owner-led content/UX enhancements and launch. These are inferred from the
+commit history, not invented historical sprint-board entries. No formal teacher
+checkpoints occurred, according to the owner's statement. RM tested on iPhone
+Safari and reported the site worked well; this is owner-reported feedback, not
+an independently recorded device lab or version-specific browser audit.
+
+The reporting change updates documentation and licensing only; browser assets
+remain identical to the deployed application release. No private source PDF,
+phone, grades or official transcript is included in deployable files.

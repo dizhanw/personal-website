@@ -1,0 +1,16 @@
+flowchart TB
+    Host["InfinityFree HTTPS static hosting"] --> HTML["index.html: shell and nine views"]
+    Apache[".htaccess: redirect and guarded headers"] -.configures.-> Host
+    CSS["styles.css: layouts, two palettes, motion"] --> HTML
+    Assets["Local portrait, slide WebPs and SVG graphics"] --> HTML
+    Dictionary["translations.js: kk / ru / en dictionaries"] --> App["app.js: router, i18n, theme, slideshow"]
+    App --> HTML
+    App --> Game["minesweeper.js: model and controller"]
+    App --> Robot["robot.js: pointer and keyboard control"]
+    App <--> Storage["Origin-local storage; guarded access"]
+    Game <--> Storage
+    Robot <--> Storage
+    Tests["Node built-in verification suite"] -.checks.-> App
+    Tests -.checks.-> Game
+    Tests -.checks.-> Robot
+    Tests -.checks.-> HTML

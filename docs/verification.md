@@ -224,3 +224,40 @@ rejected; no duplicate locale pages were created. Findings 3, 5 and 6 retain the
 previously recorded hosting/content/manual-accessibility limits. Earlier pixel
 scroll and cookie-free descriptions in historical audit sections describe prior
 revisions and are superseded by this entry.
+
+
+## Final application verification — 2026-12-06
+
+Application commit: 3ffb2298e69413392bc7a8ddc3e823119eb1e93c.
+Public URL: https://dizhan.freehosting.dev/ .
+Node.js v24.22.3: node --test tests/verify.test.js => 47 pass, 0 fail.
+Syntax checks pass for app.js, translations.js, minesweeper.js and robot.js.
+Each locale contains 218 nonempty matching keys. Conservative initial runtime
+assets total 412,728 bytes uncompressed, below the 500,000-byte project ceiling;
+this is a file-size check, not a measured network or Lighthouse score.
+
+Fresh public browser-assisted evidence covers nine views at 375/1280 CSS px in
+kk/ru/en (54 combinations), each with one visible view and no horizontal page
+overflow. Minesweeper also passed overflow checks at 320/375/768/1024/1440px in
+all three locales. Recorded screenshots cover English dark desktop, Russian
+light desktop, Kazakh mobile, Movie Catalog and saved Minesweeper. All five
+slide images loaded at natural width 1280. A flag on cell 0 survived reload;
+the original flag state was restored after the test. Theme/language persisted.
+The skip link focused main and preserved the selected route. Browser warnings
+and errors were empty in the recorded session. The exact in-app engine version
+was not exposed. Viewport overrides were reset.
+
+Owner-reported user test: RM, iPhone Safari, 6 December 2026, overall feedback
+that the website worked well. No device model, browser version or task-by-task
+measurements were provided, so those details are not invented. No teacher
+supervision checkpoint was held, according to the owner.
+
+Limits: full screen-reader/text-spacing/200% zoom review, an automated
+accessibility audit and three-run Lighthouse medians per locale remain
+unrecorded. Source/header tests do not prove production response headers.
+Public HTTPS rendered, but non-browser curl HEAD/GET probes returned an empty
+response; redirect codes and response-header delivery are not claimed. Meta
+CSP is present and browser console showed no CSP errors; it is not framing
+protection. Project-specific dates and previous school remain owner-unsupplied.
+Historical entries above describe previous revisions and are superseded by
+this final-release section where their claims differ.
