@@ -147,6 +147,11 @@ checks, and recorded verification identifies the tested commit and public URL.
 
 ## Traceable vibe-coding workflow and release gate
 
+Owner instruction: use branch `main` and remote `origin` at
+`https://github.com/dizhanw/personal-website`. After every commit, push to
+`origin main` and verify the push succeeded. If a push fails, report the failure
+and preserve local commits; do not force-push or overwrite remote history.
+
 1. Start each implementation task with the affected FR, NFR, US, and AC IDs,
    owner-supplied facts, assumptions, and intended changes. Keep prompts and
    decision notes concise and free of secrets or private data.
