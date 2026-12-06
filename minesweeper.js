@@ -104,6 +104,7 @@
     const time = host.querySelector('[data-game-time]');
     const newButton = host.querySelector('[data-game-new]');
     const flagButton = host.querySelector('[data-game-flag-mode]');
+    const openButton = host.querySelector('[data-game-open-mode]');
     host.querySelector('[data-game-fallback]').hidden = true;
     const cells = [];
     let game;
@@ -132,14 +133,23 @@
 
     function updateFocus(index, moveFocus = false) {
       cells[focusIndex].tabIndex = -1;
+      cells[focusIndex].dataset.current = 'false';
       focusIndex = index;
       cells[index].tabIndex = 0;
+      cells[index].dataset.current = 'true';
       if (moveFocus) cells[index].focus();
+    }
+
+    function setMode(flag) {
+      flagMode = flag;
+      flagButton.setAttribute('aria-pressed', String(flagMode));
+      openButton.setAttribute('aria-pressed', String(!flagMode));
+      board.dataset.mode = flagMode ? 'flag' : 'open';
     }
 
     function render() {
       mineCount.textContent = new Intl.NumberFormat(locale()).format(game.mines - game.flags);
-      flagButton.setAttribute('aria-pressed', String(flagMode));
+      setMode(flagMode);
       board.setAttribute('aria-label', text('gameBoardLabel'));
       const status = text({ ready: 'gameReady', playing: 'gamePlaying', won: 'gameWon', lost: 'gameLost' }[game.state]);
       if (message.textContent !== status) message.textContent = status;
@@ -207,7 +217,7 @@
 
     board.addEventListener('click', (event) => {
       const button = event.target.closest('[data-cell]');
-      if (button && board.contains(button)) act(Number(button.dataset.cell), flagMode);
+      if (button && board.contains(button)) act(Number(button.dataset.cell), flagMode || event.shiftKey);
     });
     board.addEventListener('contextmenu', (event) => {
       const button = event.target.closest('[data-cell]');
@@ -228,8 +238,10 @@
     });
     newButton.disabled = false;
     flagButton.disabled = false;
+    openButton.disabled = false;
     newButton.addEventListener('click', () => newGame(true));
-    flagButton.addEventListener('click', () => { flagMode = !flagMode; flagButton.setAttribute('aria-pressed', String(flagMode)); });
+    flagButton.addEventListener('click', () => setMode(true));
+    openButton.addEventListener('click', () => setMode(false));
     newGame();
     return { refreshLanguage: render };
   }

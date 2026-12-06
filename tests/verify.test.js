@@ -838,3 +838,62 @@ test('Minesweeper: invalid configurations rejected and accessible localized cont
     assert.ok(translations[locale].gameCellLabel.includes('{state}'));
   }
 });
+
+test('Minesweeper controls: pointer flags, explicit modes, keyboard selection and restart', () => {
+  let focused;
+  const created = [];
+  function node() {
+    return {
+      dataset: {}, attributes: {}, children: [], listeners: {}, textContent: '',
+      append(child) { child.parent = this; this.children.push(child); },
+      setAttribute(key, value) { this.attributes[key] = String(value); },
+      addEventListener(key, callback) { this.listeners[key] = callback; },
+      focus() { focused = this; },
+      closest() { return this.dataset.cell === undefined ? null : this; },
+      contains(child) { while (child) { if (child === this) return true; child = child.parent; } return false; },
+    };
+  }
+  const controls = Object.fromEntries(['board','message','mines','time','new','flag-mode','open-mode','fallback'].map((key) => [key, node()]));
+  const host = { querySelector(selector) { return controls[selector.slice(11, -1)]; } };
+  const context = { window: {}, Intl, Date, setInterval: () => 1, clearInterval() {}, document: { createElement() { const item = node(); created.push(item); return item; } } };
+  vm.runInNewContext(read('minesweeper.js'), context);
+  context.window.PortfolioMinesweeper.mount(host, { text: (key) => translations.en[key], locale: () => 'en' });
+  const cells = created.filter((item) => item.dataset.cell !== undefined);
+  const board = controls.board;
+  function input(type, index, extra = {}) {
+    let prevented = false;
+    board.listeners[type]({ target: cells[index], preventDefault() { prevented = true; }, ...extra });
+    return prevented;
+  }
+  assert.equal(cells.length, 256);
+  assert.equal(controls['open-mode'].attributes['aria-pressed'], 'true');
+  assert.equal(input('contextmenu', 12), true);
+  assert.equal(cells[12].textContent, '⚑');
+  assert.equal(controls.mines.textContent, '39');
+  input('click', 12, { shiftKey: true });
+  assert.equal(cells[12].textContent, '');
+  controls['flag-mode'].listeners.click();
+  assert.equal(controls['flag-mode'].attributes['aria-pressed'], 'true');
+  assert.equal(controls['open-mode'].attributes['aria-pressed'], 'false');
+  input('click', 13);
+  assert.equal(cells[13].textContent, '⚑');
+  assert.equal(cells[13].dataset.current, 'true');
+  input('keydown', 13, { key: 'ArrowDown' });
+  assert.equal(focused, cells[29]);
+  assert.equal(cells[13].dataset.current, 'false');
+  assert.equal(cells[29].dataset.current, 'true');
+  assert.equal(cells.filter((cell) => cell.tabIndex === 0).length, 1);
+  input('keydown', 29, { key: 'f' });
+  assert.equal(cells[29].textContent, '⚑');
+  controls['open-mode'].listeners.click();
+  assert.equal(board.dataset.mode, 'open');
+  input('click', 0);
+  assert.ok(cells[0].className.includes('is-open'));
+  assert.equal(cells[0].dataset.current, 'true', 'Rendering retains selection');
+  controls.new.listeners.click();
+  assert.equal(controls.mines.textContent, '40');
+  assert.equal(controls.time.textContent, '000');
+  assert.equal(board.dataset.mode, 'open');
+  assert.equal(focused, cells[0]);
+  assert.ok(cells.every((cell) => !cell.className.includes('is-flagged')));
+});
