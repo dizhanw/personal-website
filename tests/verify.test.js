@@ -167,6 +167,7 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
     const attributes = { ...node.attributes };
     return {
       attributes,
+      content: attributes.content,
       dataset: Object.fromEntries(Object.entries(attributes).filter(([key]) => key.startsWith('data-')).map(([key, value]) => [key.slice(5).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase()), value])),
       textContent: text(node),
       disabled: Object.hasOwn(attributes, 'disabled'),
@@ -181,6 +182,10 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
   const labels = find('data-i18n-label');
   const status = nodes.find((node) => node.attributes.id === 'language-status');
   const meta = nodes.find((node) => node.attributes.name === 'description');
+  const metadata = find('data-i18n-content');
+  const ogLocale = nodes.find((node) => node.attributes.property === 'og:locale');
+  const ogAlternates = nodes.filter((node) => node.attributes.property === 'og:locale:alternate');
+  const queries = [];
   const rootNode = nodes[elements.findIndex((node) => node.tag === 'html')];
   const classes = new Set();
   rootNode.classList = { add(name) { classes.add(name); }, remove(name) { classes.delete(name); } };
@@ -197,11 +202,13 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
     title: text(tagged('title')[0]),
     activeElement: buttons[0],
     querySelectorAll(selector) {
-      const values = { '[data-language]': buttons, '[data-i18n]': content, '[data-i18n-label]': labels };
+      queries.push(selector);
+      const values = { '[data-language]': buttons, '[data-i18n]': content, '[data-i18n-label]': labels,
+        '[data-i18n-content]': metadata, 'meta[property="og:locale:alternate"]': ogAlternates };
       assert.ok(Object.hasOwn(values, selector), `Unexpected selector: ${selector}`);
       return values[selector];
     },
-    querySelector(selector) { assert.equal(selector, 'meta[name="description"]'); return meta; },
+    querySelector(selector) { queries.push(selector); assert.equal(selector, 'meta[property="og:locale"]'); return ogLocale; },
     getElementById(id) { assert.equal(id, 'language-status'); return status; },
   };
   const scrolls = [];
@@ -210,13 +217,17 @@ function boot({ saved, readBlocked = false, writeBlocked = false, accessBlocked 
   if (accessBlocked) Object.defineProperty(context, 'localStorage', { get() { throw new Error('Storage getter denied'); } });
   else if (!missingStorage) context.localStorage = storage;
   vm.runInNewContext(app, context, { timeout: 1000 });
-  return { document, rootNode, buttons, content, labels, status, store, operations, scrolls, classes, meta };
+  return { document, rootNode, buttons, content, labels, status, store, operations, scrolls, classes, meta, metadata, ogLocale, ogAlternates, queries };
 }
 
 function assertLanguage(state, locale) {
   assert.equal(state.rootNode.lang, locale);
   assert.equal(state.document.title, translations[locale].title);
   assert.equal(state.meta.content, translations[locale].description);
+  for (const node of state.metadata) assert.equal(node.content, translations[locale][node.dataset.i18nContent]);
+  const ogLocales = { en: 'en_US', kk: 'kk_KZ', ru: 'ru_RU' };
+  assert.equal(state.ogLocale.content, ogLocales[locale]);
+  assert.deepEqual(state.ogAlternates.map((node) => node.content).sort(), Object.entries(ogLocales).filter(([code]) => code !== locale).map(([, value]) => value).sort());
   for (const node of state.content) assert.equal(node.textContent, translations[locale][node.dataset.i18n]);
   for (const node of state.labels) assert.equal(node.attributes['aria-label'], translations[locale][node.dataset.i18nLabel]);
   assert.equal(state.buttons.filter((button) => button.attributes['aria-pressed'] === 'true').length, 1);
@@ -226,7 +237,7 @@ function assertLanguage(state, locale) {
 test('FR-04 / NFR-06: English keys exist in all locales with intact Unicode and nonempty strings', () => {
   validateTranslations(translations);
   for (const node of elements) {
-    for (const attribute of ['data-i18n', 'data-i18n-label']) {
+    for (const attribute of ['data-i18n', 'data-i18n-label', 'data-i18n-content']) {
       if (node.attributes[attribute]) assert.ok(Object.hasOwn(translations.en, node.attributes[attribute]));
     }
   }
@@ -412,4 +423,44 @@ test('NFR-01 / NFR-02 / NFR-05: declared responsive/motion rules, contrast and t
   for (const key of ['ink', 'muted', 'accent']) assert.ok((luminance(colors.paper) + 0.05) / (luminance(colors[key]) + 0.05) >= 4.5, `${key} text contrast`);
   const bytes = ['index.html', 'styles.css', 'app.js', 'translations.js'].reduce((sum, file) => sum + fs.statSync(path.join(root, file)).size, 0);
   assert.ok(bytes <= 500000, 'Uncompressed runtime already below compressed transfer budget');
+});
+
+
+test('Release metadata: localized OpenGraph tags, description and cached rendering nodes', () => {
+  const type = tagged('meta').find((node) => node.attributes.property === 'og:type');
+  assert.equal(type.attributes.content, 'website');
+  for (const property of ['og:title', 'og:description', 'og:site_name']) {
+    const node = tagged('meta').find((node) => node.attributes.property === property);
+    assert.ok(node, property);
+    assert.equal(node.attributes.content, translations.en[node.attributes['data-i18n-content']]);
+  }
+  const state = boot();
+  const queryCount = state.queries.length;
+  for (const button of state.buttons) {
+    button.click();
+    assertLanguage(state, button.dataset.language);
+  }
+  assert.equal(state.queries.length, queryCount, 'Language changes must not query the DOM again');
+  for (const script of tagged('script')) {
+    assert.ok(Object.hasOwn(script.attributes, 'defer'), 'No parser-blocking runtime scripts');
+    assert.ok(!/^https?:/.test(script.attributes.src), 'No remote script dependency');
+  }
+});
+
+test('Release mobile controls: shared 44px targets include brand, navigation and footer', () => {
+  assert.match(css, /a,\s*button\s*\{[^}]*min-width:\s*44px;[^}]*min-height:\s*44px/s);
+  assert.match(css, /a\s*\{[^}]*display:\s*inline-flex;[^}]*align-items:\s*center/s);
+  assert.match(css, /font-size:\s*clamp\(2\.1rem,\s*6vw,\s*3\.7rem\)/);
+});
+
+test('Release Apache configuration: HTTPS guards and standard security headers', () => {
+  const config = read('.htaccess');
+  assert.match(config, /^RewriteEngine On$/m);
+  assert.match(config, /^RewriteCond %\{HTTPS\} off$/m);
+  assert.match(config, /^RewriteCond %\{HTTP:X-Forwarded-Proto\} !https \[NC\]$/m);
+  assert.match(config, /^RewriteCond %\{HTTP:CF-Visitor\}/m);
+  assert.match(config, /^RewriteRule \^ https:\/\/%\{HTTP_HOST\}%\{REQUEST_URI\} \[L,R=301\]$/m);
+  assert.match(config, /Header set X-Content-Type-Options "nosniff"/);
+  assert.match(config, /Header set Referrer-Policy "strict-origin-when-cross-origin"/);
+  assert.ok(!/^Options\b/m.test(config), 'Avoid provider-restricted Options overrides');
 });

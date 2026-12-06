@@ -6,6 +6,12 @@
   const root = document.documentElement;
   const buttons = document.querySelectorAll('[data-language]');
   const status = document.getElementById('language-status');
+  const textNodes = document.querySelectorAll('[data-i18n]');
+  const labelNodes = document.querySelectorAll('[data-i18n-label]');
+  const metadataNodes = document.querySelectorAll('[data-i18n-content]');
+  const ogLocale = document.querySelector('meta[property="og:locale"]');
+  const ogAlternates = document.querySelectorAll('meta[property="og:locale:alternate"]');
+  const ogLocales = { kk: 'kk_KZ', ru: 'ru_RU', en: 'en_US' };
   const isSupported = (locale) => Object.hasOwn(translations, locale);
   let currentLocale;
 
@@ -17,11 +23,18 @@
     root.classList.add('locale-changing');
     root.lang = locale;
     document.title = content.title;
-    document.querySelector('meta[name="description"]').content = content.description;
-    document.querySelectorAll('[data-i18n]').forEach((element) => {
+    metadataNodes.forEach((element) => {
+      element.content = content[element.dataset.i18nContent];
+    });
+    ogLocale.content = ogLocales[locale];
+    const alternateLocales = Object.keys(ogLocales).filter((code) => code !== locale);
+    ogAlternates.forEach((element, index) => {
+      element.content = ogLocales[alternateLocales[index]];
+    });
+    textNodes.forEach((element) => {
       element.textContent = content[element.dataset.i18n];
     });
-    document.querySelectorAll('[data-i18n-label]').forEach((element) => {
+    labelNodes.forEach((element) => {
       element.setAttribute('aria-label', content[element.dataset.i18nLabel]);
     });
     buttons.forEach((button) => {

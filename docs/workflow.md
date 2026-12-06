@@ -76,3 +76,32 @@ fixtures to verify detectors catch invalid translations and synthetic exposures;
 fixtures stay in memory and findings redact values. Final result: 14 passing
 tests. No new dependency, private data or invented personal content was added.
 See verification.md for scope limits and remaining manual/deployment acceptance.
+
+## Static release refactor — 2026-12-06
+
+Request: target index.html/styles.css/app.js cleanup, metadata and mobile targets,
+Apache HTTPS/security configuration, verification, commit and push. Maps to
+FR-04–FR-08, AC-04–AC-06 and NFR-01, NFR-02, NFR-04–NFR-06.
+
+Cached text/label/meta/OpenGraph nodes once at startup, eliminating repeated DOM
+queries during switching. Removed the unused education-entry class, duplicate
+link interaction/target rules and redundant CSS color-scheme declaration (the
+head meta remains). All remaining CSS selectors/states and controller variables
+serve current markup or behavior; no accessibility or reduced-motion states were
+removed. Shared 44px minimum targets now cover brand and all anchors as well as
+language buttons. The existing clamped heading typography is retained because
+browser measurement confirmed readable wrapping with no overflow.
+
+Reused title, description and brand dictionary values to localize OpenGraph
+metadata; added active and alternate locale codes. Both scripts were already
+local/deferred and remain so. No claim of download-size reduction or measured
+Lighthouse improvement: added metadata increases the tiny runtime size. The
+performance change is reduced repeated selector work and no extra network load.
+
+Followed InfinityFree's documented proxy-aware redirects. Minimal .htaccess
+uses guarded Header set directives and avoids Options/expiry/compression rules
+that add provider-compatibility risk. Local Apache tests pass; recent provider
+reports of header restrictions are documented as a production verification limit.
+No hosted domain, deployment, or social preview image was invented. The missing
+og:url/og:image and JavaScript-free crawlers' English-only metadata are recorded
+in README.md. See verification.md for the exact test and browser results.

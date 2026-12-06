@@ -6,7 +6,8 @@ This document describes the implemented static MVP inspected on 2026-12-06 at
 initial source revision `bfe02c9`, refreshed in the verification-suite change
 to document the owner-requested English fallback. The runtime consists of
 `index.html`, `styles.css`,
-`app.js`, and `translations.js`, all in the repository root. Paths in this
+`app.js`, and `translations.js`, all in the repository root. The release
+refactor adds `.htaccess` as host-side configuration, not a browser asset. Paths in this
 report are repository-relative. The diagrams describe current behavior rather
 than a proposed backend or a future portfolio with additional content.
 
@@ -139,7 +140,8 @@ Below `42rem` (normally 672px), section headings and content stack in one column
 At 375px, `.page` has `1.25rem` padding on each side, leaving approximately
 335px for content. Both the header flex layout and navigation allow wrapping;
 translated labels or enlarged text may cause the controls to occupy another row.
-Language buttons have minimum 44px width and height. There is no mobile drawer
+All links and buttons have minimum 44px width and height through one shared
+CSS rule, including the brand, skip link, navigation, and footer link. There is no mobile drawer
 or hamburger menu. The skip link becomes visible on focus above the header;
 the language status region is never part of the visible layout.
 
@@ -165,14 +167,16 @@ components or custom elements.
 2. The two classic deferred scripts execute in document order after parsing:
    `translations.js` first, then `app.js`. The controller depends on the
    dictionary being available before it runs.
-3. The controller captures DOM references, starts with `initialLocale = 'en'`,
+3. The controller caches DOM references for text, labels, metadata, language
+   controls and OpenGraph locales, starts with `initialLocale = 'en'`,
    and tries to read the stored language. A supported saved value overrides the
    default; a missing, invalid, or unreadable value leaves English selected.
 4. `applyLanguage(initialLocale)` updates the existing DOM. The controller then
    enables the language buttons and attaches their click handlers.
 5. On a different supported language, `applyLanguage` records the scroll
    coordinates and temporarily adds `.locale-changing`. It sets the root
-   `lang`, document title, description metadata, every `[data-i18n]` element's
+   `lang`, document title, description and OpenGraph text metadata through `[data-i18n-content]`,
+   the active and alternate OpenGraph locale codes, every `[data-i18n]` element's
    `textContent`, every `[data-i18n-label]` element's `aria-label`, and each
    button's `aria-pressed` state.
 6. After updating its in-memory locale, the controller reads `offsetHeight` to
@@ -332,6 +336,8 @@ resources, or the explicit absence of third-party asset dependencies.
 ```mermaid
 flowchart TB
     Host["Static host: local HTTP server or intended InfinityFree"]
+    ApacheRules["Apache configuration: .htaccess"]
+    ApacheRules -->|HTTPS redirect and normal-response headers on Apache| Host
 
     subgraph Runtime["Browser: portfolio origin"]
         HTML["HTML shell: index.html"]
@@ -383,3 +389,20 @@ renderer was executed for the original documentation task. The subsequent
 verification-suite change updates the default locale to English. See
 `docs/verification.md` for automated checks, previously recorded local checks,
 and remaining accessibility, content-review, performance, and deployment work.
+
+
+## Release refactor notes — 2026-12-06
+
+Language changes reuse cached DOM collections; no querySelector or
+querySelectorAll runs inside applyLanguage. Metadata uses a shared
+`data-i18n-content` contract and existing dictionary keys. The two local scripts
+remain deferred and there are no third-party scripts. OpenGraph title,
+description, site name, type, active locale, and two alternate locales are
+supported; a real production URL/image and crawler-visible localized routes
+remain deployment/future work as explained in README.md.
+
+The minimal `.htaccess` checks HTTPS and provider proxy headers before a 301
+redirect. Standard Header set directives are guarded by mod_headers availability.
+Local Apache validation does not prove InfinityFree permits those overrides;
+production permissions, redirects, certificate and response headers need live
+verification. No SPA routing, cache-expiry policy or backend was added.

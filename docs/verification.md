@@ -114,3 +114,58 @@ at the end of this document remain open.
 - InfinityFree upload, HTTPS/certificate checks, deployed network checks, and
   the required three-run mobile Lighthouse medians per locale remain pending.
   FR-08/AC-06 and full NFR release acceptance therefore remain open.
+
+
+## Release refactor audit — 2026-12-06
+
+### Cleanup and automated regression checks
+
+`node --test tests/verify.test.js`: **17 tests pass, 0 fail** using Node.js
+v24.22.3. Existing translation/security/accessibility/storage coverage remains.
+Added assertions for default and switched OpenGraph values/alternate locales,
+no repeated DOM queries on language clicks, deferred local scripts, shared 44px
+control declarations, and HTTPS/header directive regression checks. Syntax
+checks pass for app.js and tests/verify.test.js. No CSS states were removed merely
+because they were not visible in the default screenshot.
+
+### Mobile typography and touch targets
+
+Fresh in-app-browser checks of actual 320px, 375px, and 1280px CSS viewports in
+kk/ru/en: no horizontal document overflow; every anchor/button (including the
+skip link's box) measures at least 44px by 44px. Heading font size is 33.6px on
+both mobile widths and 59.2px at 1280px. Inspected the 375px screenshot: readable
+wrapping, intact navigation and language controls. Browser reported no warnings
+or errors during the checks. Active title/description and OpenGraph title/locale
+updated correctly for all three languages. Temporary viewport override was reset
+and the test tab and preview server were closed afterward.
+
+### Apache HTTPS and security headers
+
+The system Apache 2.4.67 validated an isolated temporary server config with
+`Syntax OK`. Real requests on loopback port 8081 exercised the actual .htaccess:
+plain HTTP returned 301 to HTTPS preserving `/index.html?probe=1`; requests with
+X-Forwarded-Proto=https or CF-Visitor indicating HTTPS returned 200 instead of
+looping. Both 200 responses included X-Content-Type-Options=nosniff and
+Referrer-Policy=strict-origin-when-cross-origin. Header set targets normal
+responses; headers on redirects/error responses are not claimed. Apache and
+its temporary copies were shut down/removed after testing. Python's static
+preview alone cannot exercise .htaccess.
+
+Rules follow the provider's [HTTPS redirect guide](https://forum.infinityfree.com/t/how-to-force-all-traffic-to-https/49322/1).
+Apache documents [Header overrides](https://httpd.apache.org/docs/2.4/mod/mod_headers.html)
+in .htaccess, but [recent provider reports](https://forum.infinityfree.com/t/does-we-have-any-new-rules-or-changes-towards-htaccess-file/120917)
+describe restrictions. IfModule checks module availability, not AllowOverride
+permissions or host-specific filters. Actual InfinityFree acceptance and response
+headers remain unverified until upload to a real subdomain; no deployment
+credentials or public site URL were supplied. Do not mark AC-06 passed.
+
+### Metadata and remaining limits
+
+OpenGraph text/locale fields are synchronized in all three browser languages.
+A full social object still needs a real og:url and approved og:image, as required
+by the [Open Graph protocol](https://ogp.me/). These cannot be supplied truthfully
+from the current inputs. Crawlers without JavaScript receive English fallback
+metadata; language-specific crawlable pages are not implemented. Live HTTPS,
+Lighthouse medians, full screen-reader/zoom/reduced-motion checks and owner review
+remain pending as previously recorded. This is release preparation, not proof of
+a deployed release.

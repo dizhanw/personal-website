@@ -1,0 +1,14 @@
+# Deploy in the subdomain's htdocs only after its HTTPS certificate is valid.
+# Proxy checks follow InfinityFree's HTTPS redirect guidance and avoid loops.
+RewriteEngine On
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:CF-Visitor} !{"scheme":"https"}
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Standard Apache FileInfo directives; verify host-specific permissions after upload.
+# The guard handles an absent module, not a provider prohibition of Header rules.
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

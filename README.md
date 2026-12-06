@@ -32,7 +32,7 @@ subdomain with HTTPS.
 
 ## Folder structure
 
-The four runtime files live at the root, as requested for this implementation.
+The four browser runtime files and Apache `.htaccess` configuration live at the root.
 `work/` and `outputs/` are ignored workspace directories, not deployment content.
 
 ```text
@@ -40,6 +40,7 @@ The four runtime files live at the root, as requested for this implementation.
 ├── AGENTS.md
 ├── README.md
 ├── index.html              # Semantic layout and complete English fallback
+├── .htaccess               # HTTPS redirect and response security headers
 ├── styles.css              # Responsive layout and reduced-motion support
 ├── app.js                  # Language switching and optional persistence
 ├── translations.js         # Matching kk/ru/en content dictionaries
@@ -82,6 +83,20 @@ language buttons become available when JavaScript loads. A missing, invalid, or
 unreadable saved locale defaults to English. Valid saved Kazakh and Russian
 preferences are retained. Storage write failures do not interrupt switching.
 
+## Metadata and social previews
+
+The default English description and OpenGraph title, description, site name,
+website type, locale, and alternate locales are present in HTML. The same
+localized title/description/brand dictionary values update metadata when switching
+to Kazakh or Russian; locale codes are `en_US`, `kk_KZ`, and `ru_RU`.
+
+No live subdomain or preview image has been supplied, so `og:url` and `og:image`
+are intentionally omitted. Add the real public HTTPS URL and a licensed preview
+image before claiming a complete OpenGraph social preview. Crawlers that do not
+execute JavaScript see English metadata. Distinct crawlable previews for each
+language would require separately served locale URLs, outside this refactor.
+No translation request or remote asset is fetched when switching.
+
 ## Traceability
 
 Map each future change to requirement and acceptance IDs. Record prompt summaries,
@@ -93,7 +108,8 @@ limitations. Never commit credentials or private course documents.
 ## Deploy to InfinityFree
 
 These are future deployment instructions; no account setup, upload, or publication
-is part of this local implementation task.
+is part of this local implementation task. The Python preview server ignores
+`.htaccess`; Apache configuration must be checked separately.
 
 1. Create a free hosting account with [InfinityFree](https://www.infinityfree.com/)
    and choose an available free subdomain. Keep account credentials outside Git.
@@ -102,7 +118,8 @@ is part of this local implementation task.
    domain-specific `htdocs`. Confirm the selected domain's directory before upload.
 3. Complete and locally verify the implementation. Record the intended release
    commit. Use the online File Manager or FTP to upload only `index.html`,
-   `styles.css`, `app.js`, and `translations.js`, preserving filename case. The index
+   `styles.css`, `app.js`, `translations.js`, and `.htaccess`, preserving filename case.
+   Ensure the upload tool shows dotfiles so `.htaccess` is included. The index
    belongs directly inside the assigned document root. Remove the host's default
    welcome index if it conflicts with the intended entry page.
 4. Do not upload `.git/`, `AGENTS.md`, `README.md`, `docs/`, `work/`, `outputs/`,
@@ -114,7 +131,12 @@ is part of this local implementation task.
    valid, consult the dashboard and current provider guidance before release.
    Use HTTPS for every external asset/link where supported and check for mixed
    content. Verify HTTP redirects to HTTPS; if it does not, configure a redirect
-   using the provider-supported method and retest.
+   using the supplied proxy-aware `.htaccess` and retest. It requests a 301
+   redirect preserving the path/query and sets `X-Content-Type-Options: nosniff`
+   and `Referrer-Policy: strict-origin-when-cross-origin` on normal responses.
+   An absent `mod_headers` is guarded, but provider restrictions on `Header`
+   overrides can still cause errors. Confirm the actual response headers on
+   InfinityFree; local Apache success does not certify hosting permissions.
 6. Verify the deployed page and anchors in all three languages on mobile and
    desktop. Check keyboard use, image alternatives, language persistence,
    asset requests, external links, console errors, privacy, and performance.
@@ -125,6 +147,8 @@ Provider references, checked for this baseline on 2026-12-06:
 
 - [InfinityFree hosting and upload options](https://www.infinityfree.com/)
 - [Document roots and the default welcome page](https://forum.infinityfree.com/t/why-do-i-see-the-default-welcome-page/49317/1)
+- [Proxy-aware HTTPS redirect](https://forum.infinityfree.com/t/how-to-force-all-traffic-to-https/49322/1)
+- [Current hosting restrictions discussion](https://forum.infinityfree.com/t/does-we-have-any-new-rules-or-changes-towards-htaccess-file/120917)
 - [Free-subdomain SSL behavior](https://forum.infinityfree.com/t/changes-to-ssl-for-free-subdomains/110169)
 
 ## Attribution and licensing
